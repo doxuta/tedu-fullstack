@@ -26,6 +26,15 @@ def bunting(name, pal, shape='flag', n=9, W=3.0, H=.52):
         x = W*((i+.5)/n-.5); a = math.atan2(4*sag*2*x/W, W)*.9; w, h = W/n*.80, .285; bm = bmesh.new(); v = [(-w/2, 0), (w/2, 0), (w/2, -h*.62), (0, -h), (-w/2, -h*.62)]
         o = room.ext(v, .018, pal[i % len(pal)], (x, 0, f(x)+.004), (R(-3), -a+R((-1)**i*1.5), 0), b=.007); room.box(w*1.01, .024, .030, (x, .004, f(x)-.012), '#FFFFFF', .008, rot=(0, -a+R((-1)**i*1.5), 0))
     scene(W, H, 1200); render(name)
+def bunting_noel(W=3.0, H=.52):
+    """dây thông ngang đầu trang: cùng kiểu dây thông trên bảng, quả châu treo dưới, nơ đỏ đứng ngay chỗ nối hai nhịp"""
+    fresh(); room.QL[0] = 1.7; z0 = H/2-.085; f = lambda x: z0-.075*(1-(2*x/W)**2); P = [(W*(i/24-.5)*1.10, 0, f(W*(i/24-.5)*1.10)) for i in range(25)]
+    room.fir(P, 74, .068, .108, seed=5); pal = (room.RED, room.GOLD, room.CREAM, room.GREEN, room.RED, '#3FA9F5', room.GOLD, room.RED)
+    for i, c in enumerate(pal):
+        x = W*((i+.5)/8-.5); z = f(x)-.075; g = .052 if i % 2 == 0 else .043; room.tube([(x, -.02, z+.05), (x, -.02, z-.004)], .003, room.GOLD); room.cyl(.014, .020, (x, -.02, z-.018), room.GOLD, b=.003, seg=30); room.ball(g, g, g, (x, -.02, z-.018-g), room.M(c, .22, coat=.7), u=60, v=36)
+        if i: x = W*(i/8-.5); room.ball(.0175, .0175, .021, (x, -.070, f(x)-.012), room.M(('#FFC873', '#FF6A4D', '#FFC873', '#7FE0A8')[i % 4], .4, emit=.9), u=30, v=18)
+    for q in (-1, 1): room.bow(.30, room.RED, (q*W/2, -.085, z0+.006), (0, 0, 0), .92)
+    room.QL[0] = 1.0; scene(W, H, 1200); render('bunting-noel')
 def piggy():
     """heo đất cho đầu phiếu học phí"""
     fresh(); room.piggy(0); C = bpy.context; room.engine(256); s = C.scene; s.render.film_transparent = True; s.render.resolution_x, s.render.resolution_y = 440, 410
@@ -36,3 +45,4 @@ what = sys.argv[sys.argv.index('--')+2:] or ['board', 'newyear']
 if 'board' in what: board()
 if 'piggy' in what: piggy()
 if 'newyear' in what: bunting('bunting-newyear', [room.CORAL, room.SUN, '#35C08B', room.BLUE, room.PINK, room.LILAC, room.SUN, room.CORAL, '#35C08B'])
+if 'noel' in what: bunting_noel()

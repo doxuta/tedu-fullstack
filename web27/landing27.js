@@ -175,7 +175,7 @@ function pen27(S,p,k){
 
 /* ---------- đạo diễn ---------- */
 const Show27={
-  T:{},once:{},leaf:-1,kind:'hero',cur:-1,i:0,e:0,tall:false,in:-1,hold:0,fv:0,dirty:true,out:0,busy:0,lp:0,drawn:'',
+  T:{},once:{},leaf:-1,kind:'hero',cur:-1,i:0,e:0,tall:false,in:-1,hold:0,holdF:0,fv:0,dirty:true,out:0,busy:0,lp:0,drawn:'',
   L(){return document.getElementById('landing');},
   top(s){return s.getBoundingClientRect().top+scrollY;},
   /* từ vị trí cuộn suy ra đang ở giữa chặng nào */
@@ -196,7 +196,7 @@ const Show27={
   /* khung hình của một chặng; màn hình dọc thì món đồ nằm nửa trên, chữ nằm nửa dưới */
   frame(f){
     const S=Room27.S,a=S.W/Math.max(1,S.H),w=this.tall=a<.95,D=Math.PI/180,fov=21*D,yw=f.yaw*D,el=f.el*D;
-    const gp=w&&f.side?this.gaps()[STOP27.indexOf(f)]:null,sp=f.side===0?(Math.max(f.span,2.92/a)):(w?Math.max(f.span*.8,f.tw/a,f.hh/Math.max(.2,gp[1]-gp[0])):f.span*Math.max(1,1.86/a));
+    const gp=w&&f.side?this.gaps()[STOP27.indexOf(f)]:null,sp=f.side===0?(Math.max(f.span,3.04/a)):(w?Math.max(f.span*.8,f.tw/a,f.hh/Math.max(.2,gp[1]-gp[0])):f.span*Math.max(1,1.86/a));
     const R=[Math.cos(yw),0,-Math.sin(yw)],U=[-Math.sin(yw)*Math.sin(el),Math.cos(el),-Math.cos(yw)*Math.sin(el)],h=w?0:-f.side*sp*a*(innerWidth>1180?.196:.215),v=w?(f.side===0?(f.day?-.02:-.115):(gp[0]+gp[1])/2-.5)*sp:S.H<520?.055*sp:(f.day?-.02*sp:0);
     return {t:[0,1,2].map(i=>f.at[i]+R[i]*h+U[i]*v),d:sp/2/Math.tan(fov/2),yaw:yw,el:el,f:fov};
   },
@@ -204,7 +204,7 @@ const Show27={
   tick(S,dt){
     const L=this.L(),st=RM27(),F=Room27.F,N=STOP27.length,A=STOP27[this.i],B=STOP27[Math.min(this.i+1,N-1)],e=this.e,m=(p,q)=>p+(q-p)*e,fa=this.frame(A),fb=this.frame(B),px=S.ptr.in?S.ptr.x-.5:0,py=S.ptr.in?S.ptr.y-.5:0;let busy=this.dirty;this.dirty=false;
     /* mở màn: chỉ có dây đèn; đèn bàn chớp hai nhịp rồi sáng; đèn rọi bật; máy quay tiến vào; phấn bắt đầu viết */
-    let dolly=0,lamp=.72,open=1;if(this.in>=0){/* phấn chưa có phông thì sân khấu đứng chờ thêm, tối đa 3 giây */if(this.in>1.5&&this.in<1.6&&this.hold<3&&!fontOk27())this.hold+=dt;else this.in+=dt;const t=this.in;dolly=Math.pow(1-Math.min(1,t/3.1),3);lamp=t<.40?0:t<.47?.6:t<.56?.08:.72;open=t<1.0?0:1;busy=true;if(t>1.55)this.T.board+=dt;if(t>2.3)L.classList.add('lit');if(t>5||scrollY>innerHeight*.4){this.in=-1;this.T.board=99;this.drawn='';L.classList.add('lit');}}
+    let dolly=0,lamp=.72,open=1;if(this.in>=0){/* sân khấu còn tối: chờ đồ trang trí của dịp lễ vào chỗ rồi mới bật đèn; phấn chưa có phông cũng chờ. Mỗi thứ tối đa 3 giây */if(this.in<.3&&this.holdF<3&&FEST27&&FEST27.pack&&!S.fest)this.holdF+=dt;else if(this.in>1.5&&this.in<1.6&&this.hold<3&&!fontOk27())this.hold+=dt;else this.in+=dt;const t=this.in;dolly=Math.pow(1-Math.min(1,t/3.1),3);lamp=t<.40?0:t<.47?.6:t<.56?.08:.72;open=t<1.0?0:1;busy=true;if(t>1.55)this.T.board+=dt;if(t>2.3)L.classList.add('lit');if(t>5||scrollY>innerHeight*.4){this.in=-1;this.T.board=99;this.drawn='';L.classList.add('lit');}}
     S.tour={t:fa.t.map((v,k)=>m(v,fb.t[k])),d:m(fa.d,fb.d)*(1+dolly*.34)+Math.sin(Math.PI*e)*.95,yaw:m(fa.yaw,fb.yaw)+px*.075-dolly*.16,el:m(fa.el,fb.el)-py*.04+dolly*.05,f:fa.f};S.camK=dolly>0?14:6;
     /* cuối trang: đêm tua nhanh thành sáng, mọi ngọn đèn tắt */
     const g=STOP27[this.cur],day=sst27(N-1.70,N-1,this.i+e),D=Math.hypot(g.to[0]-g.from[0],g.to[1]-g.from[1],g.to[2]-g.from[2]);
@@ -242,7 +242,7 @@ const Show27={
   /* mở/đóng sân khấu */
   start(){
     const S=Room27.S,L=this.L();demo27();S.scene=SCENE27;S.stg=(s,dt)=>Show27.tick(s,dt);this.cur=-1;this.once={};this.leaf=-1;this.drawn='';this.kind='hero';['board','notebook','calendar','slip','paper','laptop'].forEach(k=>{this.T[k]=0;});
-    const first=!RM27()&&scrollY<40;this.in=first?0:-1;this.hold=0;L.classList.add('r3d');L.classList.toggle('lit',!first);this.scroll();S.bits.length=0;S.spot=null;S.mood.dark=1;S.mood.lamp=0;Room27.mount(document.getElementById('ldCv'),'tour');this.tick(S,.001);S.camG=Room27.F.goal();S.cam=JSON.parse(JSON.stringify(S.camG));Room27.F.applyData();
+    const first=!RM27()&&scrollY<40;this.in=first?0:-1;this.hold=this.holdF=0;L.classList.add('r3d');L.classList.toggle('lit',!first);this.scroll();S.bits.length=0;S.spot=null;S.mood.dark=1;S.mood.lamp=0;Room27.mount(document.getElementById('ldCv'),'tour');this.tick(S,.001);S.camG=Room27.F.goal();S.cam=JSON.parse(JSON.stringify(S.camG));Room27.F.applyData();
   },
   stop(){const S=Room27.S;if(S.parts.popper)S.parts.popper.show=true;Object.assign(S,{hour:null,camK:7,tour:null,scene:null,stg:null,spotG:null,dim:0,pose:null});S.bits.length=0;if(S.ok)Room27.F.applyData();room27();}
 };

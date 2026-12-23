@@ -24,6 +24,8 @@ DENS = dict(shell=.50, floor=.62, rug=.60, window=.8, curtainL=.72, curtainR=.72
 GLOSS = dict(piggy=.42, cup=.9, tea=.35, clock=.25, globe=.2, globeball=.35, vase=.4, phone=.4, laptop=.2, stool=.12, plant=.10, lamp=.2, lamphead=.3, coin=.9, laptoplid=.2, cactus=.15, digit0=1.0, digit1=1.0, digit2=1.0, digit3=1.0, balloons=.8, popper=.4, hatcat=.2, hatpig=.2, gear=.35, shield=.3, bulb=.8, glass=.5, house=.1)
 # chỉ đồ đứng yên mới được bỏ mặt khuất; món nào có cử động thì giữ đủ mặt, xoay kiểu gì cũng không lộ lỗ
 FIXED = ('floor', 'rug', 'window', 'bench', 'board', 'desk', 'cabinet', 'shelf', 'rod', 'wire', 'bulbs', 'cable', 'switch', 'boxes', 'bigbooks', 'binders', 'cork', 'calendar', 'clock', 'garland') + tuple('book%d' % i for i in range(10))
+if FEST:                                    # mỗi dịp lễ khai báo thêm mật độ, độ bóng, và món nào chỉ xoay trong mặt tường nên bỏ được lưng
+    _c = room.FEST[FEST]; DENS.update(_c.get('dens', {})); GLOSS.update(_c.get('gloss', {})); FIXED = FIXED + tuple(_c.get('fixed', ()))
 dirs = [Vector((math.sin(R(y))*math.cos(R(e)), -math.cos(R(y))*math.cos(R(e)), math.sin(R(e)))) for y in range(-60, 61, 15) for e in (-4, 8, 20, 34, 48)]
 
 save = lambda n, x: np.save(os.path.join(OUT, '%s.%s.npy' % (PK, n)), x); BL = os.path.join(OUT, 'base.blend')
@@ -133,12 +135,15 @@ else:
     if FEST == 'icons':                                    # biểu tượng: chỉ cần ánh sáng phòng, không ảnh hưởng căn phòng
         cfg['build'](); ready = prepare([o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('B_')]); COL = split_albedo(ready, SIZE); [setattr(o, 'hide_render', o.name not in ('B_shell', 'B_floor')) for o in base]
         save('amb', bake(ready, 'amb', SIZE)); mesh_out(ready, dict(col=COL, hide=[], follow={}, icon=1)); print('DONE', PK); sys.exit()
-    before = bake(base, 'amb', half).astype('f4'); cfg['build'](); ready = prepare([o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('B_')]); COL = split_albedo(ready, SIZE)
+    bf = os.path.join(OUT, 'before.npy'); st = os.path.getmtime(BL)                                   # căn phòng lúc chưa có đồ lễ: dịp nào cũng như nhau, nướng một lần rồi nhớ
+    before = np.load(bf).astype('f4') if os.path.exists(bf) and os.path.getmtime(bf) > st else bake(base, 'amb', half).astype('f4'); np.save(bf, before.astype('f2')); cfg['build'](); ready = prepare([o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('B_')]); COL = split_albedo(ready, SIZE)
     for o in base:
         if o.name[2:] in cfg['hide']: o.hide_render = True
+    for o in ready:
+        if o.name[2:] in cfg.get('ghost', ()): o.visible_shadow = o.visible_diffuse = False                 # món bay lượn ngoài cửa sổ: không để lại bóng ở chỗ đứng yên
     keep = [o for o in base if not o.hide_render]; after = bake(keep, 'amb', half).astype('f4')
-    lum = lambda x: x[..., :3] @ np.array([.2126, .7152, .0722], 'f4'); b, c = lum(before), lum(after); save('occ', np.where(b > .004, c/np.maximum(b, .004), 1).clip(0, 2).astype('f2'))
+    save('occ', np.where(before[..., :3] > .004, after[..., :3]/np.maximum(before[..., :3], .004), 1).clip(0, 3).astype('f2'))      # theo từng màu, sáng lên tới 3 lần: xoá được cả bóng của món vừa cất đi
     for m in ('amb', 'sun', 'night', 'lamp', 'flash'): save(m, bake(ready, m, SIZE if m == 'amb' else SIZE//2))
     save('solo', solo(ready, 512))
-    mesh_out(ready, dict(col=COL, hide=cfg['hide'], follow=cfg.get('follow', {}), garland=room.GARLAND))
+    mesh_out(ready, dict(col=COL, hide=cfg['hide'], follow=cfg.get('follow', {}), garland=room.GARLAND, glow=[[round(x, 4), round(z, 4), round(-y, 4)]+[round(v, 3) for v in room.lin(c)[:3]]+[k] for x, y, z, c, k in room.GLOW]))
 print('DONE', PK)

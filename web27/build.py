@@ -23,8 +23,8 @@ for q in range(b, len(s)):
 s = s[:a]+'</style><!-- @@css26b --><style id="css26b">\n'+s[a:q+1]+'</style><!-- @@css26b-end --><style>\n'+s[q+1:]
 boot = """<!-- @@ui27-head -->
 <script>(function(){var m=/[?&]ui=(2026|2027)\\b/.exec(location.search),p='';try{p=localStorage.getItem('tedu_ui')||'';}catch(e){}
-var on=m?m[1]==='2027':(p?p==='2027':new Date()>=new Date(2026,11,27));window.__UI27=on;if(on)document.documentElement.classList.add('ui27');
-if(on){var l=document.createElement('link');l.id='ft27';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..760,0..100&family=Playpen+Sans:wght@500..700&display=swap';document.head.appendChild(l);}})();</script>
+var on=m?m[1]==='2027':(p!=='2026');window.__UI27=on;if(on)document.documentElement.classList.add('ui27');
+if(on){var l=document.createElement('link');l.id='ft27';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..760,0..100&family=Playpen+Sans:wght@500..700&display=swap';document.head.appendChild(l);document.title='TEdu – Sổ tay cho người dạy thêm';var k=document.querySelector('link[rel=icon]');if(k)k.href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%23FFC531'/%3E%3Cpath d='M16.5 16h31v9.4H36.8V49h-9.6V25.4H16.5z' fill='%231A4A3A'/%3E%3C/svg%3E";}})();</script>
 <style id="css27" media="not all">
 """+rd('ui27.css').replace('@@board', uri('board.webp'))+"""</style>
 <script>if(window.__UI27){document.getElementById('css27').media='all';document.getElementById('css26').media=document.getElementById('css26b').media='not all';}</script>

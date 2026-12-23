@@ -4,8 +4,8 @@
 > Trang chính là một góc dạy học 3D: mỗi món đồ trong phòng là một mục, và hiện đúng số liệu trong sổ.
 
 <p align="center">
-  <a href="https://tedu-app.netlify.app/?ui=2027"><b>Bản chạy thật (Netlify)</b></a> ·
-  <a href="https://doxuta.github.io/tedu/?ui=2027&preview=newyear"><b>Xem trước giao diện Năm mới 2027</b></a> ·
+  <a href="https://tedu-app.netlify.app"><b>Bản chạy thật (Netlify)</b></a> ·
+  <a href="https://tedu-app.netlify.app/?preview=newyear"><b>Xem trước giao diện Năm mới 2027</b></a> ·
   <a href="https://github.com/doxuta/tedu"><b>Repo web một tệp</b></a>
 </p>
 
@@ -47,7 +47,9 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 
 Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng thành từng lớp rồi trộn lại bằng một máy vẽ WebGL2 tự viết, không dùng thư viện. Đèn rọi có bóng đổ thật. Máy yếu thì tự hạ độ nét, máy không có WebGL2 thì app vẫn chạy đủ, chỉ không có phòng 3D. Cách dựng lại và cách thêm một ngày lễ nằm ở [web27/README.md](web27/README.md).
 
-Giao diện này tự bật từ 27/12/2026. Xem trước bằng `?ui=2027`, thêm `&preview=newyear` để thấy đồ trang trí Năm mới, thêm `&chao` để đứng ở trang chào mừng. Xem lại giao diện cũ bằng `?ui=2026`.
+![Phòng dạy học mùa Noel: cây thông bên cửa sổ tuyết, mèo đội mũ, xe trượt bay ngang mặt trăng](docs/screenshots/2027-noel.jpg)
+
+Căn phòng thay đồ theo mùa: Noel 2026 có cây thông bên cửa sổ tuyết, vòng nguyệt quế ôm quanh đồng hồ và xe trượt của ông già Noel bay ngang trời; từ 27/12 tới Năm mới có bóng bay số, đếm ngược và pháo hoa. Xem trước một dịp bằng `?preview=noel` hay `?preview=newyear`, thêm `&chao` để đứng ở trang chào mừng. Giao diện cũ mở bằng `?ui=2026`.
 
 ---
 

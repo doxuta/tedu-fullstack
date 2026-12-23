@@ -32,6 +32,18 @@ Mở `http://localhost:8899/TEdu-27.html?ui=2027&preview=newyear`. `ui=2026` là
 
 Trong `test/` có bốn trang soi nhanh: `chao-mung.html` (từng chặng của trang chào mừng), `trong-app.html` (các trang trong app, hộp thoại, điện thoại), `gia-ngay.html` (giả ngày giờ để thử lịch bật tắt ngày lễ), `so-ban-cu.html` (đặt bản mới cạnh bản đang chạy để so).
 
+`test/chup/` là bộ kịch bản tự mở Chrome, chụp ảnh và báo lỗi. Lần đầu chạy `npm i` trong thư mục đó, ảnh ra ở `_ui/rd/`:
+
+| Lệnh | Kiểm gì |
+|---|---|
+| `node chang.mjs 1440x810,390x844 0,1,2,3,4,5,6 vi` | từng chặng của trang chào mừng ở nhiều cỡ màn hình, ba ngôn ngữ, giả ngày bằng `T=2027-02-06T09:00`, đổi dịp bằng `P=noel` |
+| `node dien-thoai.mjs 390 vi` | mọi trang và hộp thoại trên điện thoại, báo `!!` nếu trang bị tràn ngang |
+| `node bam-thu.mjs` | bấm nút "thử" ở trang chào mừng, chụp trang demo mở ra |
+| `node so-mau.mjs` | sổ mẫu vào nhiều ngày khác nhau |
+| `node phong-cham.mjs` | phông chữ về muộn hoặc mất mạng |
+| `node dich.mjs en` | chữ Việt còn sót ở bản tiếng Anh, tiếng Hàn |
+| `node safari.mjs`, `node fps.mjs`, `node readme.mjs vi` | máy Safari, độ mượt, ảnh cho README |
+
 ## Dựng lại căn phòng
 
 Cần Blender 5 trở lên. `B` là thư mục tạm.
@@ -52,10 +64,10 @@ Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: 
 ## Thêm một ngày lễ
 
 1. Tìm ý và nghĩ chuyển động trước: món nào, đặt ở đâu trong phòng, rê vào thì cử động ra sao.
-2. `room.py`: viết `fest_<tên>()`, khai báo `FEST['<tên>'] = dict(build=..., hide=[món tạm cất], follow={món: món mẹ})`. Dùng lại các hàm `box cyl ball lathe tube ext melt paint grp piv decal`.
-3. `bake.py`: thêm mật độ điểm ảnh cho món mới vào `DENS`, độ bóng vào `GLOSS`.
-4. Nướng: `blender -b -P bake.py -- fest <tên> $B 1024 288`, rồi `python3 pack.py $B ../../assets27 <tên>`.
-5. `ui.py`: vẽ dây trang trí ngang đầu trang, xuất `bunting-<tên>.webp` vào `ui/` và `assets27/`.
+2. `room.py`: viết `fest_<tên>()` rồi khai báo trong `FEST`. Xem `fest_noel` làm mẫu, dùng lại các hàm `box cyl ball lathe tube ext melt paint grp piv decal`, cùng `fir bow star gift glow` cho dây lá, nơ, sao, hộp quà, bóng đèn.
+3. Trong `FEST['<tên>'] = dict(build=..., hide=[món tạm cất], follow={món: món mẹ}, dens={món: mật độ điểm ảnh}, gloss={món: độ bóng}, fixed=[món chỉ xoay trong mặt tường, bỏ được lưng], ghost=[món bay lượn, không để lại bóng])`. Xem thử từng góc trước khi nướng: `blender -b -P room.py -- preview OUT amb 900 700 48 set=<tên> cx=-3.1 width=2.3 tz=1.25 el=8`, rồi `python3 mix.py OUT OUT.jpg amb=1.05`.
+4. Nướng: `blender -b -P bake.py -- fest <tên> $B 1536 208`, rồi `python3 pack.py $B ../../assets27 <tên>`.
+5. `ui.py`: vẽ dây trang trí ngang đầu trang (hai mép phải nối liền nhau), xuất `bunting-<tên>.webp` vào `ui/` và `assets27/`.
 6. `room27.js`: thêm cử động của món mới vào `ACT`, nhịp nghỉ vào `IDLE`.
 7. `ui27.js`: điền dòng của dịp đó trong `FESTS27` (`pack`, `bunt`, màu nhấn, hạt rơi, câu chúc).
 8. Xem thử bằng `?preview=<tên>`, soi gần từng món bằng cách rê và bấm, xem cả điện thoại và chế độ tối.

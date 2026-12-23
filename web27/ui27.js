@@ -130,14 +130,17 @@ function progressHTML27(m){
 const PICK27={
   board:{p:'att',t:'Điểm danh'}, notebook:{p:'att',t:'Điểm danh'}, calendar:{p:'tkb',t:'Thời khoá biểu'}, books:{p:'classes',t:'Sổ lớp'}, cork:{p:'students',t:'Học sinh'},
   piggy:{p:'fees',t:'Học phí'}, slip:{p:'fees',t:'Học phí chưa thu'}, paper:{p:'scores',t:'Điểm kiểm tra'}, binders:{p:'lessons',t:'Giáo án'}, laptop:{p:'ai',t:'Trợ lý AI'}, phone:{p:'contact',t:'Liên lạc'},
-  popper:{t:'Pháo giấy'}, lamp:{t:'Đèn bàn'}, cat:{t:'Mèo Mướp'}, clock:{t:'Đồng hồ'}
+  popper:{t:'Pháo giấy'}, tree:{t:'Cây thông'}, flower:{t:'Hoa trạng nguyên'}, lamp:{t:'Đèn bàn'}, cat:{t:'Mèo Mướp'}, clock:{t:'Đồng hồ'}
 };
 /* món đồ đại diện đứng ở đầu mỗi trang: đúng món vừa bấm trong phòng */
 const HEAD27=Object.assign({},ICO27,{dash:null});
 let purr27=0;
 /* kho đồ 3D: cạnh trang web; mở tệp HTML rời thì lấy từ GitHub Pages */
 const A27=['assets27/','https://doxuta.github.io/tedu/assets27/'];
+/* từ 24 đến 26/12, trong sổ của Quỳnh, hộp quà cạnh chú mèo mở ra tấm thiệp */
+const gift27=k=>/^gift\d$/.test(k||'')&&nlCardOn();
 function roomLabel27(k,raw){
+  if(gift27(k))return {t:'Quà của Quỳnh',s:'Bấm để mở thiệp'};
   const q=PICK27[k]; if(!q)return null; const today=todayStr(), T0=t=>tTxt(t); let t=T0(q.t), s='';
   if(k==='board'||k==='notebook'){const c=classesOnDay(new Date().getDay(),today),left=c.filter(x=>!findAtt(today,x.id)).length;s=c.length?(left?left+' ca hôm nay chưa điểm danh':'Hôm nay đã điểm danh đủ'):'Hôm nay không có ca dạy';}
   else if(k==='calendar')s=DAYS.find(d=>d.v===dowOf(today)).l+', '+fmtD(today);
@@ -152,6 +155,8 @@ function roomLabel27(k,raw){
   else if(k==='lamp')s=document.body.classList.contains('dark')?'Bấm để bật sáng cả phòng':'Bấm để chuyển sang chế độ tối';
   else if(k==='cat')s=performance.now()-purr27<2600?'Grừ… grừ…':'Đang ngủ';
   else if(k==='popper')s='Bấm để nổ';
+  else if(k==='tree')s='Rung một cái cho tuyết rơi';
+  else if(k==='flower')s='Chúc học trò nào cũng đỗ đầu';
   else if(k==='clock'){const d=new Date();s=pad(d.getHours())+':'+pad(d.getMinutes());}
   return {t:t,s:T0(s)};
 }
@@ -184,13 +189,15 @@ let icSig27='', icT27=0;
 function roomSync27(){ clearTimeout(rs27); rs27=setTimeout(()=>{ if(!Room27.S.ok||!DB)return; const d=roomData27(); Room27.S.moonPhase=(d.lunarDay-1)/29.53*Math.PI*2; Room27.data(d); icons27(d); },30); }
 /* chụp từng món thành ảnh nhỏ: lịch luôn đúng ngày, bài kiểm tra luôn đúng điểm mới nhất */
 function icons27(d){
-  const sig=JSON.stringify([d.cal,d.paper,d.note,d.cls,d.stu.map(x=>[x.name,!!x.img])]); if(sig===icSig27)return; clearTimeout(icT27);
-  icT27=setTimeout(()=>{ if(!Room27.S.ok||document.hidden)return; icSig27=sig; const o=Room27.icons([...new Set(Object.values(ICO27).concat(['glass','clock','cat','lamp']))],144), r=document.documentElement; for(const k in o)r.style.setProperty('--i-'+k,'url('+o[k]+')'); r.classList.add('ic27'); },icSig27?500:60);
+  const sig=JSON.stringify([d.cal,d.paper,d.note,d.cls,d.stu.map(x=>[x.name,!!x.img]),Room27.S.fest?Room27.S.festName:'']); if(sig===icSig27)return; clearTimeout(icT27);
+  icT27=setTimeout(()=>{ if(!Room27.S.ok||document.hidden)return; icSig27=sig; const o=Room27.icons([...new Set(Object.values(ICO27).concat(['glass','clock','cat','lamp'],Room27.S.parts.gift1?['gift1']:[]))],144), r=document.documentElement; for(const k in o)r.style.setProperty('--i-'+k,'url('+o[k]+')'); r.classList.add('ic27'); },icSig27?500:60);
 }
+/* dịp lễ có bộ đồ riêng thì chờ đồ vào chỗ rồi mới mở phòng (tối đa 1,8 giây), để không thấy cây thông hiện ra giữa chừng */
+function festReady27(f){const t0=performance.now(),k=()=>{if(!FEST27||!FEST27.pack||Room27.S.fest||performance.now()-t0>1800)f();else setTimeout(k,50);};k();}
 /* đặt căn phòng (hoặc một món đồ) vào đúng chỗ của trang đang mở */
 function placeRoom27(p){
   if(!Room27.S.ok||landOn27()||$27('#gateRoot .gate'))return; const pg=document.getElementById('page-'+p); if(!pg)return;
-  if(p==='dash'){const h=$27('#rm27',pg); if(h){Room27.mount(h,'room');h.classList.add('live');count27();}return;}
+  if(p==='dash'){const h=$27('#rm27',pg); if(h){Room27.mount(h,'room');festReady27(()=>h.classList.add('live'));count27();}return;}
   const ph=$27('.ph',pg), o=HEAD27[p]; if(!ph||!o)return; let h=$27('.obj27',ph); if(!h){h=document.createElement('div');h.className='obj27';ph.prepend(h);} Room27.mount(h,o);
 }
 /* căn phòng đang đứng ở đâu: trang giới thiệu, cổng đăng nhập, hay trang đang mở */
@@ -202,8 +209,8 @@ function stage27(){
   /* lúc chờ mở sổ thì giữ căn phòng sáng; còn lại đứng trước tấm bảng như trang chào mừng */
   if(g&&gate27==='loading'){if(Room27.S.stg)Show27.stop();Room27.mount(g,'room',{tall:true});return;} if(g){Show27.gate(g);return;} if(Room27.S.stg)Show27.stop(); placeRoom27(cur);
 }
-function pickRoom27(k){ if($27('#gateRoot .gate'))return;
-  if(k==='lamp'){toggleDark();return;} if(k==='cat'){purr27=performance.now();Room27.act('purr',true);setTimeout(()=>Room27.wake(),2700);return;} if(k==='popper'){pop27(true);return;} if(k==='clock')return;
+function pickRoom27(k){ if($27('#gateRoot .gate'))return; if(gift27(k)){setTimeout(nlOpenCard,420);return;}
+  if(k==='lamp'){toggleDark();return;} if(k==='cat'){purr27=performance.now();Room27.act('purr',true);setTimeout(()=>Room27.wake(),2700);return;} if(k==='popper'){pop27(true);return;} if(k==='tree'||k==='flower'){Room27.act(k,true);return;} if(k==='clock')return;
   const q=PICK27[k]; if(q&&q.p)Room27.fly(k,()=>go27(()=>nav(q.p),q.p));
 }
 function hint27(){
@@ -219,9 +226,9 @@ let fontV27=0, fontT27=0;
 const fontOk27=()=>{const f=document.fonts;if(!f||!f.check)return true;let n=0;f.forEach(x=>{if(/Playpen Sans/.test(x.family))n++;});return n>0&&f.check('700 40px "Playpen Sans"',FT27);};
 function redo27(){clearTimeout(fontT27);fontT27=setTimeout(()=>{fontV27++;icSig27='';roomSync27();Show27.drawn='';if(Room27.S.ok)Room27.wake();},40);}
 function bootRoom27(){
-  Room27.S.labels=roomLabel27; Room27.S.on={can:k=>!!PICK27[k],pick:pickRoom27};
+  Room27.S.labels=roomLabel27; Room27.S.on={can:k=>!!PICK27[k]||gift27(k),pick:pickRoom27};
   const f=document.fonts, lk=document.getElementById('ft27'); if(f&&f.load){const want=()=>Promise.all(['600 40px "Playpen Sans"','700 40px "Playpen Sans"','500 40px "Playpen Sans"','700 40px "Google Sans Flex"'].map(q=>f.load(q,FT27).catch(()=>0))).then(redo27);want();if(lk)lk.addEventListener('load',want);if(f.addEventListener)f.addEventListener('loadingdone',redo27);}
-  koFont27(); Room27.load(A27).then(ok=>{ if(!ok)return; room27(); Room27.S.mood.dark=Room27.S.moodG.dark; Room27.S.mood.lamp=Room27.S.moodG.lamp; roomSync27(); stage27(); if(!landOn27()&&!$27('#gateRoot .gate')){Room27.intro();if(cur==='dash')hint27();} if(FEST27)fest27(FEST27.key,FEST27.date); });
+  koFont27(); Room27.load(A27).then(ok=>{ if(!ok)return; room27(); Room27.S.mood.dark=Room27.S.moodG.dark; Room27.S.mood.lamp=Room27.S.moodG.lamp; roomSync27(); stage27(); if(FEST27)fest27(FEST27.key,FEST27.date); festReady27(()=>{if(!landOn27()&&!$27('#gateRoot .gate')){Room27.intro();if(cur==='dash')hint27();}}); });
 }
 
 /* ---------- 5. TRANG CHÍNH: cùng nội dung cũ, sắp lại cho dễ nhìn ---------- */
@@ -536,7 +543,8 @@ const FESTS27={
   trungthu:{acc:'#E07B12',amb:['#FFE0B0','#D9DCFF'],bulbs:['#FF8A3D','#FFC531','#FF5A3D'],moon:true,hi:()=>'Trung thu trăng tròn, vui phá cỗ'},
   halloween:{acc:'#E8590C',amb:['#FFD9B0','#E4D6FF'],bulbs:['#FF7A1F','#9B6BFF'],hi:()=>'Halloween vui vẻ'},
   nhagiao:{acc:'#0E8F63',amb:['#FFE7D2','#DDF3E9'],bulbs:['#FFD98A','#FF9DBB'],rain:{c:['#FF9DBB','#FFE08A','#FFFFFF'],k:1,s:.030,r:.9,rate:1.2},hi:()=>'Tri ân thầy cô 20/11'},
-  noel:{acc:'#C62828',amb:['#FFDCD4','#DCF3E6'],bulbs:['#FF4B3E','#35C08B','#FFC531'],snow:1,hi:()=>'Giáng sinh an lành'},
+  noel:{pack:'noel',bunt:1,acc:'#C62828',amb:['#FFE0D2','#DDF2E8'],bulbs:['#FF6A4D','#FFC873','#7FE0A8','#FFC873'],snow:1,
+    flag:['GIÁNG SINH AN LÀNH','MERRY CHRISTMAS','메리 크리스마스'],hi:()=>'Giáng sinh an lành'},
   bday:{acc:'#D6336C',amb:['#FFDCE8','#FFF0CF'],bulbs:['#FF8FB1','#FFC531','#8FD3FF'],pop:['#FF9FB6','#FFC531','#A48BFF','#8FE0BE'],hi:()=>'Chúc mừng sinh nhật'}
 };
 const newYear27=d=>{d=d||todayStr();return +d.slice(5,7)===12?+d.slice(0,4)+1:+d.slice(0,4);};
@@ -546,7 +554,7 @@ function fest27(key,dateOpt){
   if(f&&f.bunt){h.dataset.bunt='1';h.style.setProperty('--bunt','url('+(location.protocol==='file:'?A27[1]:A27[0])+'bunting-'+key+'.webp'+VER27+')');}else delete h.dataset.bunt;
   S.fwOn=f&&f.fw?1:0; S.snow=f&&f.snow?1:0; S.rain=f&&f.rain?Object.assign({},f.rain,{c:f.rain.c.map(lin27)}):null; if(!S.rain)S.bits.length=0;
   if(f&&f.bulbs){const B=f.bulbs.map(lin27);S.bulbC=i=>B[i%B.length];S.bulb=(i,t)=>.45+.75*Math.pow(.5+.5*Math.sin(t*1.7-i*1.26),2);}else S.bulbC=S.bulb=null;
-  if(S.ok){ if(f&&f.fw)Room27.F.flashLayer(); Room27.fest(f&&f.pack||'').then(()=>{if(FEST27&&FEST27.pop&&!S.popped){S.popped=1;setTimeout(()=>pop27(),900);}}); }
+  if(S.ok){ if(f&&f.fw)Room27.F.flashLayer(); Room27.fest(f&&f.pack||'').then(()=>{roomSync27();if(FEST27&&FEST27.pop&&!S.popped){S.popped=1;setTimeout(()=>pop27(),900);}}); }
   room27(); roomSync27(); count27();
 }
 /* pháo giấy: hai chùm từ hai góc bàn */

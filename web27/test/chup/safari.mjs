@@ -1,0 +1,7 @@
+/* máy Safari (WebKit):  npx playwright-core install webkit  rồi  node safari.mjs */
+import {webkit,devices} from 'playwright-core';const OUT=new URL('../../../_ui/rd/',import.meta.url).pathname;(await import('fs')).mkdirSync(OUT,{recursive:true});const b=await webkit.launch({headless:true});const wait=ms=>new Promise(r=>setTimeout(r,ms));const B='http://localhost:8899/TEdu-27.html?preview='+(process.env.P||'newyear')+'&chao';
+async function go(n,opt,steps){const c=await b.newContext(opt),g=await c.newPage(),err=[];g.on('pageerror',e=>err.push('ERR '+e.message));g.on('console',m=>{if(['error','warning'].includes(m.type()))err.push(m.type()+' '+m.text().slice(0,300));});await g.goto(B,{waitUntil:'load'});await g.addStyleTag({content:'#holBar{display:none!important}'});await wait(4000);for(const s of steps){if(typeof s==='number')await wait(s);else await g.evaluate(s);}
+ const i=await g.evaluate(()=>JSON.stringify({ok:Room27.S.ok,ema:Math.round(Room27.S.ema||0),dk:+(Room27.S.dk||1).toFixed(2)}));await g.screenshot({path:OUT+n+'.png'});console.log(n,i,JSON.stringify(err.slice(0,6)));await c.close();}
+const ip={...devices['iPhone 15'],viewport:{width:393,height:852}};const st=n=>`scrollTo(0,Show27.top($$27('.ld-s')[${n}])+30)`;
+await go('wk3_0',ip,[5000]);await go('wk3_2',ip,[st(2),5000]);await go('wk3_3',ip,[st(3),6000]);await go('wk3_5',ip,[st(5),7000]);await go('wk3_r',{...ip,reducedMotion:'reduce'},[st(4),2500]);
+await b.close();

@@ -28,7 +28,7 @@ Object.assign(I18N,{
 I18N_RX.unshift(
 [/^Đã thu (.+) trong 30 ngày$/,'$1 collected in 30 days','30일간 $1 수금'],
 [/^Chào buổi sáng, (.+)$/,'Good morning, $1','좋은 아침이에요, $1'],[/^Chào buổi trưa, (.+)$/,'Good day, $1','안녕하세요, $1'],[/^Chào buổi chiều, (.+)$/,'Good afternoon, $1','좋은 오후예요, $1'],[/^Chào buổi tối, (.+)$/,'Good evening, $1','좋은 저녁이에요, $1'],
-[/^(·\s)?(Thứ \d|CN), ngày ([\d\/]+) · (\d+) tháng .+ âm lịch$/,'$2, $3','$3 $2'],[/^(Thứ \d|CN), ngày ([\d\/]+)$/,'$1, $2','$2 $1'],
+[/^(·\s)?(Thứ \d|CN), ngày ([\d\/]+) · (\d+) tháng .+ âm lịch$/,'$1$2, $3','$1$3 $2'],[/^·\s(Thứ \d|CN), ngày ([\d\/]+)$/,'· $1, $2','· $2 $1'],[/^(Thứ \d|CN), ngày ([\d\/]+)$/,'$1, $2','$2 $1'],
 [/^Hôm nay, (.+) (\d\d\/\d\d)$/,'Today, $1 $2','오늘 $2 $1'],[/^Hôm nay có (\d+) ca dạy$/,'$1 classes today','오늘 수업 $1개'],[/^Ngày mai có (\d+) ca, bắt đầu (.*)$/,'Tomorrow: $1 classes from $2','내일 수업 $1개, $2 시작'],
 [/^(\d+) ca hôm nay chưa điểm danh$/,'$1 classes to record today','오늘 미기록 수업 $1개'],[/^(\d+) em đang học$/,'$1 active students','수강생 $1명'],[/^Chưa thu (.+)$/,'Unpaid: $1','미수 $1'],[/^Mới nhất: (.+) điểm$/,'Latest: $1','최근: $1점'],[/^(\d+) bài ghi · (\d+) tài liệu$/,'$1 notes · $2 files','기록 $1개 · 자료 $2개'],[/^(\d+) em$/,'$1 students','$1명'],[/^(\d+) lớp$/,'$1 classes','수업 $1개'],
 [/^Buổi dạy tháng (\d+)\/(\d+)$/,'Sessions in $1/$2','$2년 $1월 수업'],[/^\/(\d+) buổi$/,'/$1 sessions','/$1회'],[/^Xem cả (\d+) lớp$/,'Show all $1 classes','수업 $1개 모두 보기'],
@@ -37,6 +37,9 @@ I18N_RX.unshift(
 );
 /* ---------- 15. CÁC CÂU CÒN SÓT của cả hai giao diện ---------- */
 Object.assign(I18N,{
+'đã lưu, đang sửa':['saved, editing','저장됨, 수정 중'],'Cây thông':['Christmas tree','크리스마스트리'],'Rung một cái cho tuyết rơi':['Shake it for a little snow','흔들면 눈이 내려요'],'Hoa trạng nguyên':['Poinsettia','포인세티아'],'Chúc học trò nào cũng đỗ đầu':['In Vietnamese it is named after the top scholar','베트남어로 ‘장원 급제’라는 이름의 꽃'],'Quà của Quỳnh':['Quỳnh’s present','Quỳnh의 선물'],'Bấm để mở thiệp':['Click to open the card','눌러서 카드 열기'],
+/* dữ liệu của người dùng trùng với chữ mẫu trong ô nhập thì để nguyên, không thêm "e.g." */
+'9A1 – THCS Lê Quý Đôn':['9A1 – THCS Lê Quý Đôn','9A1 – THCS Lê Quý Đôn'],'Chị Lan (mẹ)':['Chị Lan (mẹ)','Chị Lan (mẹ)'],'Nguyễn Văn A':['Nguyễn Văn A','Nguyễn Văn A'],'Est. 2026 · Sổ dạy học':['Est. 2026 · Notebook','Est. 2026 · 수업 장부'],
 'Góc dạy học':['Teaching corner','수업 공간'],'Điểm danh ca này ngay':['Take attendance for this class','이 수업 출석 체크'],'Xem / sửa điểm danh hôm nay':["View or edit today's attendance",'오늘 출석 보기·수정'],
 '* Tính trên MỌI buổi chưa thu tiền của em (kể cả ca khác). Bấm một buổi ở trên để mở lại điểm danh, bấm tên để mở hồ sơ & lập phiếu.':['* Counts every unpaid session of the student, other classes included. Click a session above to reopen its attendance, click a name to open the profile and bill.','* 다른 수업까지 포함한 모든 미납 수업 기준입니다. 위의 수업을 누르면 출석이, 이름을 누르면 프로필과 청구서가 열립니다.'],
 'Đánh dấu cả lớp có mặt':['Mark everyone present','모두 출석으로 표시'],'Có mặt — tính phí buổi này':['Present, this session is billed','출석, 요금 포함'],'Đi muộn — vẫn tính buổi':['Late, still counts as a session','지각, 수업으로 집계'],'Vắng có phép — không tính phí':['Excused absence, not billed','사유 결석, 요금 없음'],'Vắng không phép — không tính phí':['Unexcused absence, not billed','무단 결석, 요금 없음'],'Vắng không phép — vẫn tính phí (theo Cài đặt)':['Unexcused absence, billed (see Settings)','무단 결석, 요금 부과(설정 기준)'],'Lưu buổi này vào sổ điểm danh':['Save this session to the attendance book','이 수업을 출석부에 저장'],
