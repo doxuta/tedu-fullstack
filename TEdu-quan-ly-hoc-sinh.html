@@ -841,7 +841,7 @@ body.th-noel .burst-bit img{width:100%;height:100%;display:block;filter:drop-sha
 #nlCard .nlc-tools button:hover{background:rgba(8,21,35,.95)}
 #nlCard .nlc-tools .nlc-x{padding:0;font-size:22px;font-weight:400;line-height:1}
 #nlCard .nlc-tools .on{background:#971A1E}
-#nlCard .nlc-book{position:relative;z-index:3;margin:auto 0;flex:none;width:min(1080px,100%);height:min(720px,calc(100vh - 76px));min-height:590px;display:grid;grid-template-columns:.86fr 1.14fr;perspective:2400px;transform:translateX(-14.5%);transition:transform 1.25s cubic-bezier(.45,.05,.2,1);animation:nlcIn .7s cubic-bezier(.2,.9,.3,1) both}
+#nlCard .nlc-book{position:relative;z-index:3;margin:auto 0;flex:none;width:min(1080px,100%);height:min(720px,calc(100vh - 76px));min-height:590px;display:grid;grid-template-columns:.86fr 1.14fr;grid-template-rows:minmax(0,1fr);perspective:2400px;transform:translateX(-14.5%);transition:transform 1.25s cubic-bezier(.45,.05,.2,1);animation:nlcIn .7s cubic-bezier(.2,.9,.3,1) both}
 @keyframes nlcIn{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
 #nlCard.open .nlc-book{transform:none}
 #nlCard .nlc-leaf{position:relative;z-index:2;height:100%;transform-style:preserve-3d;transform-origin:100% 50%;transform:rotateY(180deg);transition:transform 1.25s cubic-bezier(.45,.05,.2,1)}
@@ -889,13 +889,13 @@ body.th-noel .burst-bit img{width:100%;height:100%;display:block;filter:drop-sha
 #nlCard blockquote{position:relative;z-index:1;margin:0;font-family:'Playfair Display',serif;font-style:italic;text-align:center;text-wrap:balance;color:#7E1518}
 #nlCard blockquote cite{display:block;margin-top:8px;font:600 9.5px 'Be Vietnam Pro',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7A6648}
 #nlCard .nlc-epi{margin-top:22px;padding:16px 10px 0;max-width:350px;font-size:18px;line-height:1.5;border-top:1px solid rgba(196,154,69,.7)}
-#nlCard .nlc-txt blockquote{margin:3px 0 15px;padding:13px 16px 12px;font-size:16px;line-height:1.58;border-top:1px solid rgba(196,154,69,.7);border-bottom:1px solid rgba(196,154,69,.7)}
+#nlCard .nlc-txt blockquote{margin:2px 0 12px;padding:10px 12px 10px;font-size:16px;line-height:1.5;border-top:1px solid rgba(196,154,69,.7);border-bottom:1px solid rgba(196,154,69,.7)}
 /* the letter */
-#nlCard .nlc-txt{position:relative;z-index:1;height:100%;overflow:auto;display:flex;flex-direction:column;padding:42px 44px 30px;color:#33261A;scrollbar-width:thin}
+#nlCard .nlc-txt{position:relative;z-index:1;height:100%;overflow:auto;display:flex;flex-direction:column;padding:38px 44px 28px;color:#33261A;scrollbar-width:thin}
 #nlCard .nlc-bells{position:absolute;right:6px;top:-26px;width:88px;height:116px;background:var(--nl-bells) center/contain no-repeat;z-index:2;pointer-events:none;transform-origin:50% 0;animation:nlSway 5.4s ease-in-out infinite alternate}
 #nlCard .nlc-h{font-size:9.5px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#971A1E}
 #nlCard .nlc-to{margin:8px 0 10px;font-family:'Dancing Script',cursive;font-size:32px;font-weight:700;line-height:1.15;color:#971A1E}
-#nlCard .nlc-txt p{margin:0 0 11px;font-family:'Playfair Display',serif;font-size:15px;line-height:1.66;text-wrap:pretty}
+#nlCard .nlc-txt p{margin:0 0 9px;font-family:'Playfair Display',serif;font-size:15px;line-height:1.56;text-wrap:pretty}
 #nlCard .nlc-txt p b{color:#971A1E}
 #nlCard .nlc-sign{text-align:right;line-height:1.25}
 #nlCard .nlc-sign span{display:block;font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#5F5040}
@@ -8123,18 +8123,17 @@ function nlDashTile(){
     +'<div class="nl-tile-s">'+(read?'Thiệp đã mở, xem lại lúc nào cũng được.':'Bên trong có một quả cầu tuyết. Mở lúc nào cũng được.')+'</div></div>'
     +'<span class="btn btn-pri btn-sm nl-tile-b">'+(read?'Xem lại':'Mở thiệp')+'</span></div>';
 }
-/* Quotations checked against the full texts (Project Gutenberg #46; Standard Ebooks, Middlemarch, Finale)
-   and translated here; both books are in the public domain. */
+/* Quotations checked against Project Gutenberg #514 (Little Women), #45 and #47 (Anne of Green Gables, Anne of Avonlea)
+   and translated here; all three books are in the public domain. Ages are computed: she was born in 2002. */
 function nlLetter(){
-  const st=pnStats(), y=todayStr().slice(0,4), f=function(n){return n.toLocaleString('vi-VN');};
-  const p='<p>Câu dưới quả cầu tuyết là lời Scrooge, ông già keo kiệt trong truyện Dickens, vào cái đêm ông nhận ra mình vẫn còn kịp để sống tử tế. TEdu nghĩ có những người chẳng cần ba hồn ma đánh thức mới nhớ điều ấy.</p>'
-    +'<p>'+(st.sessions>0?'Năm '+y+', sổ của tiệm ghi Quỳnh lên lớp <b>'+f(st.sessions)+' buổi</b>'+(st.calls>0?', gọi tên học trò <b>'+f(st.calls)+' lượt</b>':'')+'. Sổ chỉ đếm được đến thế. Nó không có cột nào':'TEdu giữ sổ cho Quỳnh, mà sổ thì không có cột nào')
-    +' cho một câu giảng lại lần thứ ba, hay cho quãng im lặng ngồi đợi một đứa trẻ tự tìm ra đáp án.</p>'
-    +'<p>George Eliot dành câu cuối cùng của <i>Middlemarch</i> cho đúng những điều không có cột để ghi:</p>'
-    +'<blockquote>Điều tốt đẹp trên đời lớn dần lên, một phần nhờ những việc không ai chép vào sử sách; và đời ta không đến nỗi tệ như nó đã có thể, một nửa là nhờ bao người đã sống trọn vẹn một cuộc đời lặng lẽ.<cite>George Eliot, Middlemarch, 1872</cite></blockquote>'
-    +'<p>Nhiều năm nữa, sẽ có một người lớn kiên nhẫn với con mình mà không nhớ đã học điều ấy từ đâu. Rất có thể là từ một buổi học bình thường, bên một cái bàn nhỏ, có Quỳnh ngồi cạnh.</p>'
-    +'<p>Giáng sinh này, mong cũng có người kiên nhẫn và dịu dàng với Quỳnh như thế.</p>';
-  return '<div class="nlc-h">Thư Noel từ Tiệm TEdu</div><div class="nlc-to">Gửi Diễm Quỳnh,</div>'+p;
+  const st=pnStats(), y=+todayStr().slice(0,4), age=y-2002, f=function(n){return n.toLocaleString('vi-VN');};
+  return '<div class="nlc-h">Thư Noel từ Tiệm TEdu</div><div class="nlc-to">Gửi Diễm Quỳnh,</div>'
+    +'<p>Trang đầu của <i>Những cô gái nhỏ</i> là một buổi tối cận Noel. Bốn chị em ngồi bên lò sưởi, và câu đầu tiên của cả cuốn sách là cô Jo càu nhàu: “Giáng sinh mà không có quà thì đâu còn là Giáng sinh.” TEdu thấy Jo nói đúng quá. Nên đây, quà của Quỳnh: một quả cầu tuyết, có Quỳnh ở trong.</p>'
+    +'<p>Tuổi '+age+' hay bị hỏi lắm: lương bao nhiêu, bao giờ lấy chồng, sau này định làm gì. Ít người hỏi dạo này có vui không. TEdu hỏi nhé: dạo này Quỳnh có vui không?</p>'
+    +'<p>Anne tóc đỏ cũng từng là một cô giáo rất trẻ. Có lần Anne nói với bà Marilla:</p>'
+    +'<blockquote>Con tin là những ngày dễ thương nhất, ngọt ngào nhất không phải những ngày có chuyện gì thật huy hoàng hay hồi hộp, mà chỉ là những ngày mang tới từng niềm vui nho nhỏ, nối nhau thật khẽ, như những hạt ngọc trai tuột khỏi sợi dây.<cite>L. M. Montgomery, Anne of Avonlea, 1909</cite></blockquote>'
+    +'<p>Sang tuổi '+(age+1)+', mong Quỳnh nhặt được thật nhiều hạt ngọc như thế. Một buổi sáng ngủ nướng không ai gọi. Một chiếc váy mặc vào thấy mình xinh. Một tin nhắn tới đúng lúc. Một ly gì đó nóng, uống cùng người mình thương.</p>'
+    +'<p>'+(st.sessions>0?'TEdu có đếm, năm nay Quỳnh đã lên lớp <b>'+f(st.sessions)+' buổi</b>. Nhiều rồi đó. ':'')+'Tối nay gác giáo án lại, đi chơi đi, và nhớ chụp thật nhiều ảnh.</p>';
 }
 let nlBack=null;
 function nlOpenCard(){
@@ -8146,11 +8145,11 @@ function nlOpenCard(){
     +'<div class="nlc-book"><div class="nlc-leaf">'
     +'<div class="nlc-face nlc-l"><button class="nlc-globe" onclick="nlShake()" aria-label="Lắc quả cầu tuyết"><span class="nlc-ball" style="display:block"><img src="'+PN_PHOTO+'" alt="Diễm Quỳnh"><i class="nlc-vil"></i><canvas></canvas><i class="nlc-gls"></i></span>'
     +'<span class="nlc-base"><b>Diễm Quỳnh</b><span>Noel '+y+'</span></span><i class="nlc-gs a"></i><i class="nlc-gs b"></i></button><div class="nlc-tip">Chạm vào quả cầu để tuyết rơi</div>'
-    +'<blockquote class="nlc-epi">Tôi sẽ giữ Giáng sinh trong tim mình, và cố giữ nó suốt cả năm.<cite>Charles Dickens, A Christmas Carol, 1843</cite></blockquote></div>'
+    +'<blockquote class="nlc-epi">Nghĩ rằng ngày mai là một ngày mới, chưa có lỗi lầm nào trong đó, thích thật nhỉ?<cite>L. M. Montgomery, Anne of Green Gables, 1908</cite></blockquote></div>'
     +'<button class="nlc-face nlc-cover" onclick="nlOpenPages()" aria-label="Mở thiệp"><span class="nlc-win"><i class="nlc-ship"></i></span><i class="nlc-sill"></i><i class="nlc-sp a"></i><i class="nlc-sp b"></i>'
     +'<span class="nlc-ct">Giáng Sinh An Lành</span><span class="nlc-cn">Gửi Diễm Quỳnh</span><span class="nlc-cf">Chạm để mở thiệp</span></button></div>'
     +'<div class="nlc-r"><i class="nlc-bells"></i><div class="nlc-txt">'+nlLetter()
-    +'<div class="nlc-acts"><div><button onclick="nlThank()">Cảm ơn TEdu</button><span id="nlThanked">'+(nlThanked()?'<span class="nlc-stamp">Đã nhận · thương mến</span>':'')+'</span></div><div class="nlc-sign"><span>Thương mến,</span><b>Tiệm TEdu</b><em>Sài Gòn · Noel '+y+'</em></div></div></div></div></div>';
+    +'<div class="nlc-acts"><div><button onclick="nlThank()">Cảm ơn TEdu</button><span id="nlThanked">'+(nlThanked()?'<span class="nlc-stamp">Đã nhận · thương mến</span>':'')+'</span></div><div class="nlc-sign"><span>Giáng sinh vui nhé,</span><b>Tiệm TEdu</b><em>Sài Gòn · Noel '+y+'</em></div></div></div></div></div>';
   document.body.appendChild(ov); document.addEventListener('keydown',nlKey);
   nlSnow(ov.querySelector('.nlc-fall'),true);
   ov.querySelector('.nlc-cover').focus({preventScroll:true});

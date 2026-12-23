@@ -40,6 +40,8 @@ Hộp nhạc trong thiệp Noel chơi giai điệu *Stille Nacht* (Franz Xaver G
 
 ## Trích dẫn trong thiệp
 
-Hai câu trích được đối chiếu với nguyên văn rồi dịch lại, cả hai sách đều thuộc phạm vi công cộng:
-Charles Dickens, [*A Christmas Carol*](https://www.gutenberg.org/cache/epub/46/pg46-images.html), 1843;
-George Eliot, [*Middlemarch*, Finale](https://standardebooks.org/ebooks/george-eliot/middlemarch/text/epilogue), 1872.
+Các câu trích được đối chiếu với nguyên văn trên Project Gutenberg rồi dịch lại, cả ba sách đều thuộc phạm vi công cộng:
+
+- Louisa May Alcott, [*Little Women*](https://www.gutenberg.org/ebooks/514), 1868
+- L. M. Montgomery, [*Anne of Green Gables*](https://www.gutenberg.org/ebooks/45), 1908
+- L. M. Montgomery, [*Anne of Avonlea*](https://www.gutenberg.org/ebooks/47), 1909
