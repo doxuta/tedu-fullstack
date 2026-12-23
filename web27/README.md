@@ -12,12 +12,14 @@ web27/
 ├── ui27.css  landing27.html  i18n27.js  slip27.css  ui/
 ├── test/           các trang thử, mở qua máy chủ 8899
 └── room/           mô hình 3D dựng hoàn toàn bằng code trong Blender
-    ├── room.py     dựng đồ vật và ánh sáng
+    ├── room.py     đồ đạc chung, phòng Noel và mọi khối dựng dùng chung
+    ├── phong_ngaythuong.py    màu sơn và vải của phòng ngày thường
+    ├── phong_nammoi.py  phong_tet.py  phong_valentine.py    phòng riêng của từng dịp, room.py tự nạp mọi tệp phong_*.py
     ├── bake.py     nướng ánh sáng (Cycles)
     ├── pack.py     đóng gói cho web
     ├── ui.py       vẽ khung bảng xanh, dây cờ, heo đất cho phiếu học phí
     ├── land.png    bờ biển cho quả địa cầu (Natural Earth 1:110m, phạm vi công cộng)
-    └── base/       phòng gốc đã dựng (base.blend, state.json), chỉ nằm trên máy, không đưa lên git
+    └── base/       phòng ngày thường đã dựng (base.blend, state.json), chỉ nằm trên máy, không đưa lên git
 ```
 
 Kết quả nướng nằm ở `assets27/`, phải đưa lên cùng chỗ với tệp HTML.
@@ -37,8 +39,11 @@ Trong `test/` có ba trang soi nhanh: `chao-mung.html` (từng chặng của tra
 
 | Lệnh | Kiểm gì |
 |---|---|
-| `node chang.mjs 1440x810,390x844 0,1,2,3,4,5,6 vi` | từng chặng của trang chào mừng ở nhiều cỡ màn hình, ba ngôn ngữ, giả ngày bằng `T=2027-02-06T09:00`, đổi dịp bằng `P=noel` |
+| `node chang.mjs 1440x810,390x844 0,1,2,3,4,5,6 vi` | từng chặng của trang chào mừng ở nhiều cỡ màn hình, ba ngôn ngữ, giả ngày bằng `T=2027-02-06T09:00`, đổi dịp bằng `P=noel`, `P=thuong` là phòng ngày thường |
 | `node dien-thoai.mjs 390 vi` | mọi trang và hộp thoại trên điện thoại, báo `!!` nếu trang bị tràn ngang |
+| `P=tet node moi-trang.mjs 1440x900 toi` | mọi trang và hộp thoại trên máy tính (bỏ `toi` là chế độ sáng, `390x844` là điện thoại), ảnh ra ở `_ui/tr/` |
+| `node mon-do.mjs thuong,tet` | bấm từng món đồ trong phòng, đọc nhãn ở ba ngôn ngữ, báo `!!` nếu còn chữ Việt |
+| `node doi-dip.mjs` | đổi qua lại giữa các phòng, và lúc nửa đêm 26 sang 27/12 |
 | `node bam-thu.mjs` | bấm nút "thử" ở trang chào mừng, chụp trang demo mở ra |
 | `node so-mau.mjs` | sổ mẫu vào nhiều ngày khác nhau |
 | `node phong-cham.mjs` | phông chữ về muộn hoặc mất mạng |
@@ -52,37 +57,48 @@ Cần Blender 5 trở lên. `B` là thư mục tạm.
 
 ```bash
 cd web27/room
-blender -b -P bake.py -- base $B 2560 352       # phòng gốc, chạy trước
-blender -b -P bake.py -- bare $B
-blender -b -P bake.py -- fest icons $B 768 288
-blender -b -P bake.py -- fest newyear $B 1024 288
-python3 pack.py $B ../../assets27 base icons newyear
+MARGIN=4 blender -b -P bake.py -- room base $B 3072 192     # phòng ngày thường, đủ năm lớp ánh sáng
+blender -b -P bake.py -- fest icons $B 768 288               # món đồ đứng riêng làm biểu tượng
+python3 pack.py $B ../../assets27 base icons
 ```
 
-Căn phòng Noel là một căn riêng (tường đỏ, lò sưởi thay tủ thấp, mèo dời chỗ, luôn ở buổi tối), nướng nguyên căn chứ không dựa vào phòng gốc:
+Màu tường, rèm, thảm, gỗ của phòng ngày thường nằm ở `phong_ngaythuong.py`. Phòng này đi theo giờ thật: nắng, hoàng hôn, trăng, tối thì phòng dịu xuống và đèn ấm lên.
+
+Mỗi dịp lớn có một căn phòng riêng, nướng nguyên căn chứ không dựa vào phòng ngày thường:
+
+| Tên | Căn phòng | Bật khi |
+|---|---|---|
+| `noel` | đêm Noel: tường đỏ, lò sưởi thay tủ thấp, nến, mèo nằm sưởi | 18/12 đến 26/12 |
+| `newyear` | đêm giao thừa: tường sao, vòm bóng bay, quả cầu gương rắc đốm sáng, pháo hoa trên thành phố, bánh kem cắm pháo bông | 27/12 đến 3/1 |
+| `tet` | sáng mùng Một: tường vôi vàng, gạch bông, cây mai treo lì xì, câu đối, mâm quả, con vật của năm, đoàn lân qua cửa sổ | 20 tháng Chạp đến rằm tháng Giêng |
+| `valentine` | chiều hoa hồng: chùm bóng tim, gấu bông, bình hồng, thư tay, khinh khí cầu trái tim | 13/2 và 14/2 |
 
 ```bash
-MARGIN=4 blender -b -P bake.py -- room noel $B 3072 192      # khoảng 12 phút
-MARGIN=4 blender -b -P bake.py -- re lamp,flash $B 3072 192 noel   # chỉ nướng lại vài lớp
-python3 pack.py $B ../../assets27 noel
-blender -b -P ui.py -- $B frame-noel noel                    # khung menu và dây thông đầu trang
+MARGIN=4 blender -b -P bake.py -- room tet $B 3072 192             # khoảng 10 phút mỗi phòng trên M-series
+MARGIN=4 blender -b -P bake.py -- re lamp,night $B 3072 192 tet    # chỉ nướng lại vài lớp
+python3 pack.py $B ../../assets27 tet
+blender -b -P ui.py -- $B frame-tet tet                            # khung menu và dây trang trí đầu trang
 ```
 
-Chỉ thêm một ngày lễ vào phòng gốc thì khỏi nướng lại phòng: chép `room/base/base.blend` và `room/base/state.json` vào `$B` rồi chạy thẳng bước `fest`. Hai tệp này phải đi cùng bộ `assets27/base-*` đang dùng, nướng lại phòng gốc thì nhớ chép bản mới vào `room/base/`.
+Mười mấy dịp nhỏ còn lại không có phòng riêng: web sơn lại phòng ngày thường ngay trên lưới (`paint` trong `FESTS27`, bốn màu: hai sọc tường, rèm, nệm), nên muốn đổi tông một dịp chỉ cần sửa bốn mã màu đó và `bg` (màu trang).
 
-Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn (ở phòng Noel có cả nến và đèn cây), `flash` pháo hoa (ở phòng Noel là lửa lò sưởi, web cho bập bùng). Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
+Năm sau: bóng số của đêm giao thừa có sẵn bản 2027, 2028, 2029 (`alt` trong `FEST['newyear']`), web tự chọn theo năm. Con dê chỉ hiện trong năm Mùi; muốn có con vật của năm khác thì dựng thêm một món rồi cho `ui27.js` chọn theo `canChiOf`.
+
+Chỉ thêm vài món vào phòng ngày thường thì khỏi nướng lại phòng: chép `room/base/base.blend` và `room/base/state.json` vào `$B` rồi chạy `bake.py -- fest <tên>`. Hai tệp này phải đi cùng bộ `assets27/base-*` đang dùng, nướng lại phòng ngày thường thì nhớ chép bản mới vào `room/base/`.
+
+Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn cùng nến, đèn lồng, `flash` pháo hoa hắt qua cửa sổ (ở phòng Noel là lửa lò sưởi, web cho bập bùng). Phòng riêng khai báo lớp nào thì chỉ nướng và tải lớp đó (`layers`). Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
 
 ## Thêm một ngày lễ
 
-Có hai mức. **Thêm đồ**: giữ phòng gốc, nướng thêm một gói đồ trang trí (như `newyear`), làm theo các bước dưới. **Đổi cả phòng**: khai báo thêm `room=True` và `skin=dict(...)` trong `FEST` để sơn lại tường, đổi gỗ, rèm, thảm, thay hoặc dời món đồ, thêm nguồn sáng (xem `SKIN_NOEL`), rồi nướng bằng lệnh `room`; trong `FESTS27` dùng `room:'<tên>'` thay cho `pack`, thêm `mood` nếu phòng có giờ riêng, và một khối màu `html[data-fest=<tên>]` trong `ui27.css` để nền trang, menu, thẻ, sân khấu chào mừng đổi theo.
+Dịp nhỏ thì thêm một dòng `FESTS27` với `bg`, `paint`, `bulbs`, câu chúc là đủ. Dịp lớn thì dựng cả căn phòng, vì màu của phòng mới là thứ người dùng nhìn thấy trước tiên. Viết một tệp `phong_<tên>.py` theo mẫu các phòng đang có: `SKIN_<TÊN>` sơn lại tường, gỗ, rèm, thảm, thay hoặc dời món đồ, thêm nguồn sáng; `fest_<tên>()` đặt đồ trang trí; `FEST['<tên>']` khai báo.
 
 1. Tìm ý và nghĩ chuyển động trước: món nào, đặt ở đâu trong phòng, rê vào thì cử động ra sao.
-2. `room.py`: viết `fest_<tên>()` rồi khai báo trong `FEST`. Xem `fest_noel` làm mẫu, dùng lại các hàm `box cyl ball lathe tube ext melt paint grp piv decal`, cùng `fir bow star gift glow` cho dây lá, nơ, sao, hộp quà, bóng đèn.
-3. Trong `FEST['<tên>'] = dict(build=..., hide=[món tạm cất], follow={món: món mẹ}, dens={món: mật độ điểm ảnh}, gloss={món: độ bóng}, fixed=[món chỉ xoay trong mặt tường, bỏ được lưng], ghost=[món bay lượn, không để lại bóng])`. Xem thử từng góc trước khi nướng: `blender -b -P room.py -- preview OUT amb 900 700 48 set=<tên> cx=-3.1 width=2.3 tz=1.25 el=8`, rồi `python3 mix.py OUT OUT.jpg amb=1.05`.
-4. Nướng: `blender -b -P bake.py -- fest <tên> $B 1536 208`, rồi `python3 pack.py $B ../../assets27 <tên>`.
-5. `ui.py`: vẽ dây trang trí ngang đầu trang (hai mép phải nối liền nhau), xuất `bunting-<tên>.webp` vào `ui/` và `assets27/`.
+2. Dùng lại các hàm `box cyl ball lathe tube ext melt paint grp piv decal`, cùng `fir bow star gift glow` cho dây lá, nơ, sao, hộp quà, bóng đèn, `blossom rose leaf` cho hoa, `heart3 balloon_text` cho bóng bay.
+3. `FEST['<tên>'] = dict(build=..., skin=..., room=True, layers=(các lớp ánh sáng), flat=[mặt phẳng có hoa văn dán lên], hide=[món tạm cất], follow={món: món mẹ}, dens={món: mật độ điểm ảnh}, gloss={món: độ bóng}, fixed=[món chỉ xoay trong mặt tường, bỏ được lưng], ghost=[món bay lượn, không để lại bóng], alt={bản thay thế: bản chính})`. Xem thử từng góc trước khi nướng: `blender -b -P room.py -- preview OUT amb 900 700 48 set=<tên> cx=-3.1 width=2.3 tz=1.25 el=8`, rồi `python3 mix.py OUT OUT.jpg amb=.24,.27,.43 night=.62,.68,.96 lamp=1.2` để trộn thử như trên web.
+4. Nướng bằng lệnh `room`, rồi `python3 pack.py $B ../../assets27 <tên>`.
+5. `ui.py`: vẽ dây trang trí ngang đầu trang (hai mép phải nối liền nhau), xuất `bunting-<tên>.webp` vào `ui/` và `assets27/`, khung menu `frame-<tên>.webp` vào `ui/`.
 6. `room27.js`: thêm cử động của món mới vào `ACT`, nhịp nghỉ vào `IDLE`.
-7. `ui27.js`: điền dòng của dịp đó trong `FESTS27` (`pack`, `bunt`, màu nhấn, hạt rơi, câu chúc).
+7. `ui27.js`: điền dòng của dịp đó trong `FESTS27` (`room`, `bunt`, `mood` là giờ và cách nhuộm ánh sáng, màu nhấn, hạt rơi, câu chúc), nhãn món đồ trong `PICK27`. `ui27.css`: một khối màu `html[data-fest=<tên>]` cho nền trang, menu, thẻ, sân khấu chào mừng, cả chế độ tối.
 8. Xem thử bằng `?preview=<tên>`, soi gần từng món bằng cách rê và bấm, xem cả điện thoại và chế độ tối.
 
 Quy ước: đồ trang trí ngày lễ nào cũng dựng bằng Blender, không dùng ảnh chụp hay hình vẽ phẳng, để không lạc khỏi căn phòng.

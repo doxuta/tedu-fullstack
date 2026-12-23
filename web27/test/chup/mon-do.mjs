@@ -1,0 +1,11 @@
+/* bấm mọi món đồ trong từng phòng, đọc nhãn ở ba ngôn ngữ, báo !! nếu còn chữ Việt:  node mon-do.mjs thuong,newyear,tet,valentine,noel */
+import p from 'puppeteer-core';
+const b=await p.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--use-angle=metal','--ignore-gpu-blocklist','--hide-scrollbars']});const wait=ms=>new Promise(r=>setTimeout(r,ms));
+for(const P of (process.argv[2]||'newyear,tet,valentine,noel').split(',')){const g=await b.newPage(),err=[];g.on('pageerror',e=>err.push(e.message));g.on('console',m=>{if(/warn|err/.test(m.type()))err.push(m.text().slice(0,200));});await g.setViewport({width:1440,height:900,deviceScaleFactor:1});await g.goto('http://localhost:8899/TEdu-27.html?preview='+P,{waitUntil:'load'});await wait(5500);
+ const r=await g.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={},S=Room27.S;const keys=[...new Set(S.order.filter(n=>S.parts[n].show).map(n=>/^book\d$/.test(n)?'books':S.parts[n].root))].filter(k=>S.on.can(k));
+  for(const k of keys){const L=S.labels(k,k==='books'?'book0':k);out[k]=[L?L.t+' | '+L.s:'KHÔNG NHÃN'];}
+  for(const l of ['en','ko']){setLang(l);await wait(250);for(const k of keys){const L=S.labels(k,k==='books'?'book0':k);const t=L?L.t+' | '+L.s:'';out[k].push(/[ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵấầẩẫậắằẳẵặếềểễệốồổỗộớờởỡợứừửữự]/i.test(t)?'!! '+t:t);}}
+  setLang('vi');await wait(200);const nav=[],loi=[];for(const k of keys){const q=PICK27[pk27(k)];if(q&&q.p){nav.push(k);continue;}try{pickRoom27(k);}catch(e){loi.push(k+': '+e.message);}await wait(380);if(cur!=='dash'){loi.push(k+' chuyển trang '+cur);}}
+  await wait(500);const t=document.getElementById('toast');const khong=S.order.filter(n=>S.parts[n].show&&!S.on.can(/^book\d$/.test(n)?'books':S.parts[n].root)).join(' ');return {out,nav:nav.join(' '),loi,toast:t&&t.textContent,dark:document.body.classList.contains('dark'),khong};});
+ console.log('\n=== '+P,JSON.stringify(err),'lỗi:',JSON.stringify(r.loi),'| toast:',r.toast,'| tối:',r.dark);for(const k in r.out)console.log('  '+k.padEnd(10),r.out[k].join('  ·  '));console.log('  không có nhãn:',r.khong);await g.close();}
+await b.close();

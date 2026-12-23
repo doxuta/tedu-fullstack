@@ -255,7 +255,7 @@ const Show27={
 /* Chỉ kéo màn khi mọi thứ đã vào chỗ. Trong lúc chờ, trang vẫn là tiêu đề và hai nút bấm bình thường,
    không ai phải đứng trước sân khấu tối. */
 function landing27(on){
-  const L=document.getElementById('landing'),S=Room27.S,W=Show27;if(!L)return;const was=ldOn27;ldOn27=on;clearTimeout(W.wt);
+  const L=document.getElementById('landing'),S=Room27.S,W=Show27;if(!L)return;$27('.nam27',L).textContent=todayStr().slice(0,4);const was=ldOn27;ldOn27=on;clearTimeout(W.wt);
   if(!on){if(was&&S.stg)W.stop();return;}
   if(!S.ok||S.stg){W.scroll();return;}
   if(W.ready())W.start();else{W.scroll();W.wt=setTimeout(()=>{if(ldOn27)landing27(true);},80);}

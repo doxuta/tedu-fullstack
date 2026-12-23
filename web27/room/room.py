@@ -215,9 +215,9 @@ def shell():
         pw, pb = K('paper'), K('bead'); a, b, c, d = WX-WW/2, WX+WW/2, WZ, WZ+WH; vs = [1.02, c, d, HT]; P = []; back = lambda x, z: (x, 0, z)
         us, col = bands(-W/2, W/2, pw, (a, b)); P.append(panel(us, vs, lambda i, j: None if j == 1 and us[i] > a-1e-4 and us[i+1] < b+1e-4 else col[i], back, [q[0] for q in pw])); u2, c2 = bands(-W/2, W/2, pb); P.append(panel(u2, [0, 1.02], lambda i, j: c2[i], back, [q[0] for q in pb]))
         for side in (lambda u, z: (-W/2, u-D, z), lambda u, z: (W/2, -u, z)): u3, c3 = bands(0, D, pw); P.append(panel(u3, vs, lambda i, j: c3[i], side, [q[0] for q in pw])); u4, c4 = bands(0, D, pb); P.append(panel(u4, [0, 1.02], lambda i, j: c4[i], side, [q[0] for q in pb]))
-    else: P = [wall(1.02, HT, WALL, (WX-WW/2, WX+WW/2, WZ, WZ+WH)), wall(0, 1.02, WALL2)]
+    else: UP = K('wall')() if K('wall') else WALL; P = [wall(1.02, HT, UP, (WX-WW/2, WX+WW/2, WZ, WZ+WH)), wall(0, 1.02, WALL2)]
     for sx in (() if K('paper') else (-1, 1)):
-        for z0, z1, m in ((0, 1.02, WALL2), (1.02, HT, WALL)):
+        for z0, z1, m in ((0, 1.02, WALL2), (1.02, HT, UP)):
             bm = bmesh.new(); bm.faces.new([bm.verts.new((sx*W/2, y, z)) for y, z in ((0, z0), (-D, z0), (-D, z1), (0, z1))]); P.append(fin(bm, m, smooth=False))
     P += [box(W, .035, .05, (0, -.0175, 1.0), TRIM, .012), box(W, .05, .13, (0, -.025, 0), TRIM, .015)]
     for sx in (-1, 1): P += [box(.05, D, .13, (sx*(W/2-.025), -D/2, 0), TRIM, .015), box(.035, D, .05, (sx*(W/2-.0175), -D/2, 1.0), TRIM, .012)]
@@ -225,6 +225,7 @@ def shell():
     for sx in (-1, 1): P.append(box(.03, .3, WH+.06, (WX+sx*(WW/2+.015), .15, WZ-.03), TRIM, 0))
     P += [box(WW+.06, .3, .03, (WX, .15, WZ+WH), TRIM, 0), box(WW+.06, .3, .03, (WX, .15, WZ-.03), TRIM, 0)]
     grp('shell', P, wn=False)
+    if K('floorfn'): K('floorfn')(); K('rug')(); return
     # sàn gỗ: từng thanh một, so le
     random.seed(7); P = [box(W, D, .02, (0, -D/2, -.0275), K('floor0', '#D9A873'), 0)]; n = 11; dy = D/n; tone = K('floor', ['#F3CFA6', '#EFC799', '#F5D5B0', '#EDC394', '#F1CBA0'])
     for i in range(n):
@@ -243,6 +244,7 @@ def window():
     for sx in (-1, 1): P.append(box(.1, .09, WH, (sx*(WW/2+.05), 0, 0), TRIM, .02))
     P += [box(f*.62, .05, WH, (0, .06, 0), TRIM, .012), box(WW, .05, f*.62, (0, .06, WH*.60), TRIM, .012)]
     grp('window', P, (WX, 0, WZ))
+    if K('shutters'): K('shutters')(); return
     # rèm: hai cánh vén
     def cur(sx):
         bm = bmesh.new(); n, k = 66, 14; w = .52; g = []
@@ -426,7 +428,7 @@ def bits():
 def cabinet():
     w, d, h = 1.30, .56, .80; P = [box(w, d, h-.12, (0, 0, .12), TRIM, .03), box(w+.05, d+.04, .05, (0, 0, h), OAK, .02)]
     for i in range(2):
-        for s in (-1, 1): P += [box(w/2-.055, .03, .285, (s*(w/4-.006), -d/2, .165+i*.315), ('#FFD9CF', '#EEF1FE')[(i+(s > 0)) % 2], .02), ball(.024, .024, .024, (s*(w/4), -d/2-.03, .31+i*.315), OAK2)]
+        for s in (-1, 1): P += [box(w/2-.055, .03, .285, (s*(w/4-.006), -d/2, .165+i*.315), K('drawers', ('#FFD9CF', '#EEF1FE'))[(i+(s > 0)) % 2], .02), ball(.024, .024, .024, (s*(w/4), -d/2-.03, .31+i*.315), OAK2)]
     for sx in (-1, 1): P += [cyl(.022, .13, (sx*(w/2-.12), sy*(d/2-.10), 0), OAK2, r2=.030, b=.004, seg=18) for sy in (-1, 1)]
     grp('cabinet', P, (2.38, -.33, 0)); return h+.05
 @fine(1.45)
@@ -907,6 +909,7 @@ FEST['noel'] = dict(build=fest_noel, skin=SKIN_NOEL, room=True, hide=['plant', '
 for _f in sorted(q for q in os.listdir(os.path.dirname(os.path.abspath(__file__))) if q.startswith('phong_') and q.endswith('.py')):
     _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), _f); exec(compile(open(_p, encoding='utf-8').read(), _p, 'exec'), globals())
 def build(which=''):
+    which = which or 'base'
     bpy.ops.wm.read_factory_settings(use_empty=True)
     global C; C = bpy.context; _M.clear(); FAIRY.clear(); BOOK.clear(); PIVOT.clear(); DECAL.clear()
     [q.clear() for q in (GLOW, FLAME, FIRE, STEAM, DISCO, FIZZ)]; wear(FEST[which].get('skin') if which else None)

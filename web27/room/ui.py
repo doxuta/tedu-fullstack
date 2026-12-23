@@ -54,6 +54,38 @@ def bunting_nammoi(W=3.0, H=.52):
         else: room.star(.060, .034, room.M('#FF7A6B', .3, coat=.6), (x, -.017, z-.045), (0, R(-9), 0), b=.014, k=.52)
         x = W*(i/12-.5); room.ball(.0150, .0150, .0180, (x, -.012, f(x)-.018), room.M('#FFD98A', .4, emit=1.6), u=30, v=18)
     room.QL[0] = 1.0; scene(W, H, 1200, studio=True); render('bunting-newyear')
+def bunting_tet(W=3.0, H=.52):
+    """dây hoa ngày Tết: đèn lồng nhỏ, bánh chưng, bao lì xì và chùm đào hồng xen nhau"""
+    fresh(); room.QL[0] = 1.8; g = metal('#F2B53C'); z0 = H/2-.050; sag = .080; f = lambda x: z0-sag*(1-(2*x/W)**2); room.tube([(W*(i/24-.5)*1.02, 0, f(W*(i/24-.5)*1.02)) for i in range(25)], .0075, room.M('#C8281A', .5), res=6)
+    def bunch(x, z, c, k, core): [room.blossom((x+a*k, -.03-.012*q, z+b*k), k*e, c[q % len(c)], (u, -1, w), q*1.3, core, .28) for q, (a, b, e, u, w) in enumerate(((0, 0, 1.0, 0, .15), (-1.25, .42, .80, -.45, .3), (1.18, .52, .84, .5, .3), (.35, -1.12, .66, .2, -.35), (-.62, -.98, .56, -.3, -.4)))]
+    for i in range(12):
+        x = W*((i+.5)/12-.5); k = i % 4; L = (.055, .020, .060, .020)[k]; z = f(x)-L; room.tube([(x, 0, f(x)), (x, 0, z)], .0026, g, res=5)
+        if k == 0:
+            r_ = .070; c_ = z-.070; room.ball(r_, r_, r_*.82, (x, -.01, c_), room.M('#E22B1C', .4, emit=.12, coat=.3), u=70, v=44)
+            for a in range(8): b = 2*math.pi*a/8; room.tube([(x+r_*1.01*math.cos(b)*math.sin(R(t)), -.01+r_*1.01*math.sin(b)*math.sin(R(t)), c_+r_*.825*math.cos(R(t))) for t in range(12, 169, 13)], .0018, g, res=6)
+            for q in (-1, 1): room.cyl(.027, .014, (x, -.01, c_+q*r_*.80-.007), g, b=.003, seg=44)
+            for a in range(6): room.tube([(x+.006*math.cos(a), -.01, c_-r_*.84), (x+.012*math.cos(a), -.01+.004*math.sin(a), c_-r_*.84-.075)], .0030, room.M('#E22B1C', .6), res=5)
+        elif k == 2: room.T(room.lixi(.098, .160), (x, -.012, z+.004), (0, R((-1)**(i//4)*5), 0))
+        elif k == 1:                                                           # bánh chưng nhỏ buộc lạt
+            w = .118; Q = [room.box(w, .056, w, (0, 0, -w), room.M('#4E9A3E', .6), .012)]+[room.box(.0085, .060, w+.005, (s*w*.19, 0, -w-.0025), '#E8EFBE', .001, 1) for s in (-1, 1)]+[room.box(w+.005, .060, .0085, (0, 0, -w/2+s*w*.19-.004), '#E8EFBE', .001, 1) for s in (-1, 1)]+[room.box(.040, .064, .040, (0, 0, -w/2-.020), room.M('#E22B1C', .6), .002, 1)]
+            room.T(Q, (x, -.012, z-.012), (0, R((-1)**(i//4)*7), 0))
+        else:
+            for a, l_ in ((200, .10), (340, .10), (265, .085), (150, .07), (30, .07)): room.T([room.leaf(l_, .020, (0, 0, 0), (R(90), 0, 0), '#4FA24B', .1)], (x, -.010, z-.030), (0, R(-a+90), 0))
+            bunch(x, z-.030, ('#FF8FAE', '#FF76A0', '#FFB3C8'), .050, '#F4436C')
+    room.QL[0] = 1.0; scene(W, H, 1200, studio=True); render('bunting-tet')
+def bunting_valentine(W=3.0, H=.52):
+    """dây trái tim: tim phồng đỏ, hồng, vàng hồng; hoa hồng có lá; thư niêm phong"""
+    fresh(); room.QL[0] = 1.8; g = metal('#E8A98A'); z0 = H/2-.050; sag = .080; f = lambda x: z0-sag*(1-(2*x/W)**2); room.tube([(W*(i/24-.5)*1.02, 0, f(W*(i/24-.5)*1.02)) for i in range(25)], .0070, g, res=6)
+    for i in range(12):
+        x = W*((i+.5)/12-.5); k = i % 4; L = (.055, .012, .060, .035)[k]; z = f(x)-L; room.tube([(x, 0, f(x)), (x, 0, z)], .0026, g, res=5); a = R((-1)**i*7)
+        if k == 0: room.heart3(.078, room.M('#E3264F', .22, coat=.7), (x, -.01, z-.060), (0, a, 0), .55, 90, 60)
+        elif k == 1:
+            for b, l_ in ((205, .095), (335, .095), (265, .075)): room.T([room.leaf(l_, .022, (0, 0, 0), (R(90), 0, 0), '#4F9A52', .1)], (x, -.006, z-.040), (0, R(-b+90), 0))
+            room.rose((x, -.020, z-.040), .066, '#C81E4A', (0, -1, .15), i, '#DB3560')
+        elif k == 2:
+            w, h = .150, .104; e = [room.box(w, .008, h, (0, 0, -h), '#FFF6EE', .003), room.ext([(-w/2+.002, 0), (w/2-.002, 0), (0, -h*.62)], .003, '#FFE4E6', (0, -.0065, -.002), b=0), room.heart3(.0185, room.M('#B01C45', .35, coat=.5), (0, -.012, -h*.52), (0, 0, 0), .45, 50, 34)]; room.T(e, (x, -.01, z), (0, a, 0))
+        else: room.heart3(.060, room.M('#FF9DB6', .22, coat=.7) if i % 8 == 3 else g, (x, -.01, z-.046), (0, a, 0), .55, 80, 54)
+    room.QL[0] = 1.0; scene(W, H, 1200, studio=True); render('bunting-valentine')
 def piggy():
     """heo đất cho đầu phiếu học phí"""
     fresh(); room.piggy(0); C = bpy.context; room.engine(256); s = C.scene; s.render.film_transparent = True; s.render.resolution_x, s.render.resolution_y = 440, 410
@@ -67,3 +99,7 @@ if 'piggy' in what: piggy()
 if 'newyear' in what: bunting_nammoi()
 if 'frame-newyear' in what: fresh(); board('frame-newyear', '#1F338F', ('#E9AE35', '#DFA22C'), True)
 if 'noel' in what: bunting_noel()
+if 'tet' in what: bunting_tet()
+if 'frame-tet' in what: board('frame-tet', '#C62A1B', ('#E9AE35', '#DFA22C'), True)
+if 'valentine' in what: bunting_valentine()
+if 'frame-valentine' in what: board('frame-valentine', '#8E1739', ('#E8A98A', '#DD9A7A'), True)

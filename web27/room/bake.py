@@ -101,6 +101,20 @@ def flat_uv(q):
     for p in me.polygons:
         for i in p.loop_indices: v = me.vertices[me.loops[i].vertex_index].co; uv[i].uv = (v.x, v.y+(0 if p.normal.z > .3 else 9))
 SMALL = dict(tea=.03, cookies=.045, piggy=.05, cathead=.03, cat=.03, globe=.04, cap=.04, cup=.04, clock=.05, laptop=.02, notebook=.03, phone=.02, lamp=.04, lamphead=.03, pencup=.05, hearth=.115, garland=.17, wreath=.17, mantelfir=.17, tree=.11, candles2=.085, candles1=.05, candles3=.05, candles4=.05, candles5=.05, lantern=.045, sprig=.17, sleigh=.20, flakes=.30, winlights=.05)
+if ROOM: SMALL.update(room.FEST[ROOM].get('small', {}))
+RIDE = {}                                                                       # hoa văn dán trên mặt phẳng (gạch bông, chiếu hoa): không nướng riêng, dùng chung ánh sáng với mặt nằm dưới
+def riders(q):
+    """tách hoa văn khỏi mặt nền: mặt ngửa lớn nhất là nền, mọi mặt ngửa còn lại là hoa văn"""
+    me = q.data; up = [p.index for p in me.polygons if p.normal.z > .9]; big = max(up, key=lambda i: me.polygons[i].area); mz = {me.polygons[i].material_index for i in up}; z0 = me.vertices[me.polygons[big].vertices[0]].co.z; tiny = {i for i in up if i != big and min(me.vertices[v].co.z for v in me.polygons[i].vertices) > z0+1e-5}
+    if not tiny: return
+    o = q.copy(); o.data = me.copy(); o.name = 'R_'+q.name[2:]; bpy.context.scene.collection.objects.link(o); o.hide_render = True
+    for ob, drop in ((q, tiny), (o, set(range(len(me.polygons)))-tiny)): bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context='FACES'); bm.to_mesh(ob.data); bm.free()
+    RIDE[q.name[2:]] = o
+def ride_uv():
+    for nm, o in RIDE.items():
+        me = bpy.data.objects['B_'+nm].data; up = [p for p in me.polygons if p.normal.z > .9]; p = max(up, key=lambda p: p.area); d = me.uv_layers[0].data; X = np.array([[*me.vertices[me.loops[i].vertex_index].co[:2], 1] for i in p.loop_indices]); M_ = np.linalg.lstsq(X, np.array([d[i].uv[:] for i in p.loop_indices]), rcond=None)[0]
+        if not o.data.uv_layers: o.data.uv_layers.new(name='bk')
+        for i, l in enumerate(o.data.loops): o.data.uv_layers[0].data[i].uv = np.array([*o.data.vertices[l.vertex_index].co[:2], 1])@M_
 def prepare(objs):
     """áp modifier, bỏ mặt không bao giờ thấy, trải UV chung một tấm, tam giác hoá"""
     C = bpy.context; ready = []
@@ -115,6 +129,7 @@ def prepare(objs):
         if not me.uv_layers: me.uv_layers.new(name='bk')
         ready.append(q)
     for o in objs: bpy.data.objects.remove(o, do_unlink=True)
+    if ROOM: [riders(q) for q in ready if q.name[2:] in room.FEST[ROOM].get('flat', ())]
     for q in ready:
         bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); C.view_layer.objects.active = q
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=R(66), island_margin=0, area_weight=.2, correct_aspect=True, scale_to_bounds=False)
@@ -135,7 +150,7 @@ def prepare(objs):
     bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in ready]; C.view_layer.objects.active = ready[0]
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(udim_source='CLOSEST_UDIM', rotate=True, scale=True, margin_method='FRACTION', margin=(MARGIN or (7.0 if SIZE > 1500 else 9.0 if SIZE > 900 else 6.0))/SIZE, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
-    fill = sum(abs((uv[1].x-uv[0].x)*(uv[2].y-uv[0].y)-(uv[2].x-uv[0].x)*(uv[1].y-uv[0].y))/2 for q in ready for d in (q.data.uv_layers[0].data,) for p in q.data.polygons for uv in ([d[i].uv for i in p.loop_indices],)); print('UV phủ %.3f' % fill)
+    fill = sum(abs((uv[1].x-uv[0].x)*(uv[2].y-uv[0].y)-(uv[2].x-uv[0].x)*(uv[1].y-uv[0].y))/2 for q in ready for d in (q.data.uv_layers[0].data,) for p in q.data.polygons for uv in ([d[i].uv for i in p.loop_indices],)); print('UV phủ %.3f' % fill); ride_uv()
     assert fill > .30, 'tấm UV quá thưa: giảm lề hoặc tăng SIZE'
     return ready
 def white_eye(m, src=None):
@@ -175,8 +190,8 @@ def bake(ready, mode, sz):
     px = np.empty(sz*sz*4, np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im); print('BAKED', PK, mode, sz); return px.reshape(sz, sz, 4)[::-1].astype(np.float16)
 def mesh_out(ready, extra):
     C = bpy.context; V, I, parts = [], [], []; S = 5.0
-    for q in ready:
-        ev = q.evaluated_get(C.evaluated_depsgraph_get()); me = ev.to_mesh(); me.calc_loop_triangles(); uv = me.uv_layers[0].data; cn = me.corner_normals; seen = {}; al = [[round(math.sqrt(max(0, min(1, x)))*255) for x in m['alb']] for m in q.data.materials]; i0 = len(I); lo = [1e9]*3; hi = [-1e9]*3
+    for q in [x for y in ready for x in ([y, RIDE[y.name[2:]]] if y.name[2:] in RIDE else [y])]:
+        ev = q.evaluated_get(C.evaluated_depsgraph_get()); me = ev.to_mesh(); me.calc_loop_triangles(); uv = me.uv_layers[0].data; cn = me.corner_normals; seen = {}; ride = q.name.startswith('R_'); al = [[round(math.sqrt(max(0, min(1, x)))*255) for x in m['alb']] for m in q.data.materials]; i0 = len(I); lo = [1e9]*3; hi = [-1e9]*3
         for t in me.loop_triangles:
             for li in t.loops:
                 co = me.vertices[me.loops[li].vertex_index].co; n = cn[li].vector; u = uv[li].uv
@@ -184,7 +199,9 @@ def mesh_out(ready, extra):
                 if key not in seen: seen[key] = len(V); V.append(key)
                 I.append(seen[key])
                 for k, c in enumerate((co.x, co.z, -co.y)): lo[k] = min(lo[k], c); hi[k] = max(hi[k], c)
-        nm = q.name[2:]; parts.append(dict(n=nm, i=i0, c=len(I)-i0, lo=[round(x, 4) for x in lo], hi=[round(x, 4) for x in hi], g=GLOSS.get(nm, 0))); ev.to_mesh_clear()
+        nm = q.name[2:]
+        if ride: parts[-1]['c'] = len(I)-parts[-1]['i']; ev.to_mesh_clear(); continue
+        parts.append(dict(n=nm, i=i0, c=len(I)-i0, lo=[round(x, 4) for x in lo], hi=[round(x, 4) for x in hi], g=GLOSS.get(nm, 0))); ev.to_mesh_clear()
     np.savez(os.path.join(OUT, PK+'.npz'), V=np.array(V, np.int32), I=np.array(I, np.uint32)); json.dump(dict(scale=S, parts=parts, decal=room.DECAL, pivot=room.PIVOT, **extra), open(os.path.join(OUT, PK+'.json'), 'w')); print('MESH', PK, len(V), 'v', len(I)//3, 'tri')
 def cycles():
     room.C = bpy.context; room.engine(SPP, False); s = bpy.context.scene; s.cycles.use_adaptive_sampling = False; bk = s.render.bake
@@ -213,7 +230,7 @@ def under(ready):
     return x
 def wear():
     """mở lại căn phòng riêng của một dịp lễ: nhớ lại áo và các ngọn lửa"""
-    st = json.load(open(os.path.join(OUT, ROOM+'.state.json'))); room.wear(room.FEST[ROOM].get('skin')); room.FAIRY[:] = [tuple(q) for q in st['fairy']]; room.FLAME[:] = [tuple(q) for q in st['flame']]; room.FIRE[:] = [tuple(q) for q in st['fire']]
+    st = json.load(open(os.path.join(OUT, ROOM+'.state.json'))); room.wear(room.FEST[ROOM].get('skin')); room.FAIRY[:] = [tuple(q) for q in st['fairy']]; room.FLAME[:] = [tuple(q) for q in st['flame']]; room.FIRE[:] = [tuple(q) for q in st['fire']]; room.GLOW[:] = [tuple(q) for q in st.get('glow', [])]
 if BARE:
     bpy.ops.wm.open_mainfile(filepath=BL); room.C = bpy.context; room.FAIRY[:] = [tuple(q) for q in json.load(open(os.path.join(OUT, 'state.json')))['fairy']]; SPP = 256; cycles()
     base = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name.startswith('B_')]; keep = [o for o in base if o.name[2:] in STILL]
@@ -226,13 +243,13 @@ elif RE:
     cycles(); ghosts(); ready = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name.startswith('B_')]
     for m in RE: save(m, bake(ready, m, SIZE if m == 'amb' else SIZE//2))
 elif ROOM:
-    cfg = room.FEST[ROOM]; room.build(ROOM); room.C = bpy.context; ready = prepare([o for o in bpy.context.scene.objects if o.type == 'MESH']); cycles(); COL = split_albedo(ready, 2048 if SIZE > 1500 else SIZE); ghosts(); web = lambda x, y, z: [round(x, 4), round(z, 4), round(-y, 4)]
-    json.dump(dict(fairy=room.FAIRY, flame=room.FLAME, fire=room.FIRE), open(os.path.join(OUT, ROOM+'.state.json'), 'w'))
+    cfg = room.FEST[ROOM]; LAYERS = cfg.get('layers', ('lamp', 'flash', 'night', 'amb')); room.build(ROOM); room.C = bpy.context; ready = prepare([o for o in bpy.context.scene.objects if o.type == 'MESH']); cycles(); COL = split_albedo(ready, 2048 if SIZE > 1500 else SIZE); ghosts(); web = lambda x, y, z: [round(x, 4), round(z, 4), round(-y, 4)]
+    json.dump(dict(fairy=room.FAIRY, flame=room.FLAME, fire=room.FIRE, glow=room.GLOW), open(os.path.join(OUT, ROOM+'.state.json'), 'w')); json.dump(dict(fairy=room.FAIRY, lamp=room.LAMP), open(os.path.join(OUT, 'state.json'), 'w'))
     for o in ready:
         if o.name[2:] in cfg.get('ghost', ()): o.visible_shadow = o.visible_diffuse = False
     bpy.ops.wm.save_as_mainfile(filepath=BL)
-    mesh_out(ready, dict(col=COL, room=1, hide=[], follow=cfg.get('follow', {}), garland=room.GARLAND, fairy=[web(*q) for q in room.FAIRY], lamp=web(*room.LAMP), glow=[web(x, y, z)+[round(v, 3) for v in room.lin(c)[:3]]+[k] for x, y, z, c, k in room.GLOW], flame=[web(x, y, z)+[round(k, 3), who] for x, y, z, k, who in room.FLAME], fire=[web(x, y, z)+[w, h] for x, y, z, w, h in room.FIRE], steam=[web(*q) for q in room.STEAM], fizz=[web(*q) for q in room.FIZZ], disco=(web(*room.DISCO[:3])+[room.DISCO[3]] if room.DISCO else None), alt=cfg.get('alt', {})))
-    for m in ('lamp', 'flash', 'night', 'amb'): bpy.context.scene.cycles.samples = SPP if m == 'amb' else SPP*3; save(m, bake(ready, m, SIZE if m == 'amb' else SIZE//2))      # nến nhỏ và nhiều nên cần nhiều tia hơn
+    mesh_out(ready, dict(col=COL, room=0 if cfg.get('plain') else 1, hide=[], follow=cfg.get('follow', {}), garland=room.GARLAND, fairy=[web(*q) for q in room.FAIRY], lamp=web(*room.LAMP), glow=[web(x, y, z)+[round(v, 3) for v in room.lin(c)[:3]]+[k] for x, y, z, c, k in room.GLOW], flame=[web(x, y, z)+[round(k, 3), who] for x, y, z, k, who in room.FLAME], fire=[web(x, y, z)+[w, h] for x, y, z, w, h in room.FIRE], steam=[web(*q) for q in room.STEAM], fizz=[web(*q) for q in room.FIZZ], disco=(web(*room.DISCO[:3])+[room.DISCO[3]] if room.DISCO else None), alt=cfg.get('alt', {}), layers=[m for m in ('amb', 'sun', 'night', 'lamp', 'flash') if m in LAYERS and not (m == 'flash' and cfg.get('plain'))]))
+    for m in LAYERS: bpy.context.scene.cycles.samples = SPP if m == 'amb' else SPP*3; save(m, bake(ready, m, SIZE if m == 'amb' else SIZE//2))      # nến nhỏ và nhiều nên cần nhiều tia hơn
     bpy.context.scene.cycles.samples = 96; save('solo', solo(ready, 1280)); save('bare', under(ready))
 elif not FEST:
     room.build(); room.C = bpy.context; ready = prepare([o for o in bpy.context.scene.objects if o.type == 'MESH']); cycles(); COL = split_albedo(ready, 2048 if SIZE > 1500 else SIZE)

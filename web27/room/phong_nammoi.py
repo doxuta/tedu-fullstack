@@ -84,7 +84,7 @@ def ny_soda(x, y, z):
     """hai ly nước táo sủi bọt chạm nhau"""
     P = []
     for s, a in ((-1, 7), (1, -9)): Q = [lathe([(0, 0), (.036, 0), (.038, .004), (.010, .010), (.0055, .020), (.0055, .085), (.014, .100), (.030, .130), (.0345, .165)], m=M('#DCE6FF', .1, coat=.8), seg=48), lathe([(.0300, .130), (.0349, .165), (.0352, .222), (.0346, .226), (0, .226)], m=M('#FFC44F', .12, coat=.8), seg=48), lathe([(.0350, .224), (.0344, .262), (.0326, .264), (.0320, .230), (0, .228)], m=M('#EAF0FF', .1, coat=.8), seg=48)]; P += T(Q, (s*.052, (s > 0)*-.012, 0), (0, R(a), 0)); FIZZ.append((x+s*.040, y-.01, z+.225))
-    P += [ball(.0155, .0155, .019, (.105, -.045, .250), M('#E2334B', .25, coat=.6), u=30, v=18), lathe([(0, 0), (.010, .002), (.0150, -.004), (0, .005)], (.105, -.045, .266), '#3BB273', 18)]; grp('tea', P, (x, y, z))
+    P += [ball(.0155, .0155, .019, (.050, -.030, .262), M('#E2334B', .25, coat=.6), u=30, v=18), lathe([(0, 0), (.010, .002), (.0150, -.004), (0, .005)], (.050, -.030, .278), '#3BB273', 18)]; grp('tea', P, (x, y, z))
 @fine(1.4)
 def ny_scope(x, y):
     """kính thiên văn bằng đồng trên giá ba chân gỗ, ngước ra cửa sổ"""
@@ -114,15 +114,15 @@ def fest_newyear():
     for i in range(28): a = 2*math.pi*i/28; r0, r1 = .255, .395 if i % 2 == 0 else .345; P.append(T([ext([(-.0068, r0), (.0068, r0), (.0022, r1), (-.0022, r1)], .012, foil(.22), b=.002)], (cx, -.022, cz), (0, a, 0))[0]); P += [ball(.0110, .0090, .0110, (cx+(r1+.006)*math.sin(a), -.016, cz+(r1+.006)*math.cos(a)), foil(.22), u=20, v=12)] if i % 2 == 0 else []
     grp('rays', P)
     # trăng khuyết và sao treo trước cửa sổ
-    P = []; moon = [(.092*math.cos(R(t)), .092*math.sin(R(t))) for t in range(40, 321, 14)]+[(.030+.074*math.cos(R(t)), .074*math.sin(R(t))) for t in range(308, 51, -14)]
+    P = []; arc = list(range(52, 309, 16)); moon = [(.072*math.cos(R(t)), 0, .072*math.sin(R(t))) for t in arc]      # trăng là một quả chuối phồng, nhọn hai đầu
     for x, L, k in ((-2.70, .56, 0), (-2.96, .84, .050), (-2.46, .92, .058)):
-        z = WZ+WH+.29-L; P += [ext(moon, .020, foil(.2), (x, -.340, z), (0, R(-18), 0), b=.005) if not k else star(k, .018, foil(.2), (x, -.340, z), (0, R(9), 0), b=.005), tube([(x, -.332, z+(k or .085)*.92), (x, -.300, WZ+WH+.31)], .0018, '#FFE9B8')]
+        z = WZ+WH+.29-L; P += [T([tube(moon, .034, foil(.2), res=12, taper=[max(.04, math.sin(math.pi*i/(len(arc)-1))**.75) for i in range(len(arc))])], (x, -.340, z), (0, R(-18), 0))[0] if not k else star(k, .018, foil(.2), (x, -.340, z), (0, R(9), 0), b=.005), tube([(x, -.332, z+(k or .085)*.92), (x, -.300, WZ+WH+.31)], .0018, '#FFE9B8')]
     grp('flakes', P, wn=False)
     # mũ tiệc cho mèo và heo
     cm = Matrix.Translation((WX+.24, -.41, .655)) @ Euler((0, 0, R(-6))).to_matrix().to_4x4(); grp('hatcat', hat(.155, .058, '#2C47B8', GOLDC, tuple(cm @ Vector((-.262, -.118, .182+.098))), (R(6), R(-9), 0)), wn=False); grp('hatpig', hat(.20, .076, ROSEC, PEARL, (2.24-.095, -.35-.030, .85+.432), (R(4), R(-17), 0)), wn=False)
     # quà, gối sao, pháo giấy, giấy vụn
     grp('gift1', gift(.25, .22, '#2C47B8', GOLDC), (-2.36, -.44, .655), (0, 0, R(14))); grp('gift3', gift(.40, .30, '#2C47B8', GOLDC, 0)+T(gift(.26, .20, ROSEC, PEARL), (-.02, .01, .30), (0, 0, R(22))), (-2.83, -1.10, 0), (0, 0, R(9))); grp('gift4', gift(.21, .16, GOLDC, '#FFFFFF'), (-2.36, -1.24, 0), (0, 0, R(-20)))
-    grp('starpillow', [star(.225, .12, M(GOLDC, .8), (0, 0, .165), b=.056, k=.60)], (-3.64, -.235, .655), (R(-14), 0, R(7)), wn=False)
+    grp('starpillow', [star(.225, .12, M(GOLDC, .8), (0, 0, .165), b=.056, k=.60)], (-3.90, -.235, .655), (R(-14), 0, R(9)), wn=False)
     P = T([cyl(.012, .22, (0, 0, 0), '#2C47B8', r2=.055, b=.003, seg=72), cyl(.0555, .012, (0, 0, .212), foil(), b=.003, seg=72)], (0, 0, .055), (0, R(68), 0)); grp('popper', P, (-1.42, -1.03, .98), (0, 0, R(-24)))
     random.seed(27); P = []
     for i in range(110):
@@ -132,7 +132,7 @@ def fest_newyear():
     grp('confetti', P, wn=False)
 SKIN_NEWYEAR = dict(WALL=NIGHT, TRIM='#FFF3DF', OAK='#B77F4C', OAK2='#8F5D34', OAK3='#EBCB9F', CORAL=ROSEC, MINT='#5E8CFF',
     paper=[(NIGHT, .210), (NIGHT2, .210)], bead=[('#22388F', .152), ('#E9B23C', .010)], floor0='#5E3B24', floor=['#8F5F39', '#845633', '#9A683F', '#7D5130', '#92623B'], rug=ny_rug, curtain='#F0B23A', tie='#2C47B8',
-    plinth='#E3CDAA', panel='#FBEBD0', cushion=ROSEC, cal=('#2C47B8', '#22388F'), shelfback='#A8713F', boxes=('#2C47B8', ROSEC, PEARL, GOLDC), bigbooks=('#2C47B8', PEARL, ROSEC, GOLDC), wire='#D9A441', mug=ny_soda, lights=ny_lights, fairylight=(.26, 1.6), binders=('#2C47B8', ROSEC, GOLDC, PEARL, '#5E8CFF'), slipper='#2C47B8', cap=('#22388F', '#1B2D78'))
-FEST['newyear'] = dict(build=fest_newyear, skin=SKIN_NEWYEAR, room=True, hide=['plant', 'pillow', 'stool', 'slippers', 'paperball', 'backpack', 'cactus'], follow=dict(hatcat='cathead', hatpig='piggy', rays='clock', archgold='arch', cakestand='cake', scopeleg='scope'), alt=dict(digit38='digit3', digit39='digit3'), fixed=['wallstars', 'rays', 'discorod', 'flakes'],
+    plinth='#E3CDAA', panel='#FBEBD0', cushion=ROSEC, cal=('#2C47B8', '#22388F'), shelfback='#A8713F', boxes=('#2C47B8', ROSEC, PEARL, GOLDC), bigbooks=('#2C47B8', PEARL, ROSEC, GOLDC), wire='#D9A441', mug=ny_soda, lights=ny_lights, fairylight=(.26, 1.6), binders=('#2C47B8', ROSEC, GOLDC, PEARL, '#5E8CFF'), slipper='#2C47B8', drawers=('#FFF1D8', '#F4DFB6'), cap=('#22388F', '#1B2D78'))
+FEST['newyear'] = dict(build=fest_newyear, skin=SKIN_NEWYEAR, room=True, hide=['plant', 'pillow', 'stool', 'slippers', 'paperball', 'backpack', 'cactus', 'basket'], follow=dict(hatcat='cathead', hatpig='piggy', rays='clock', archgold='arch', cakestand='cake', scopeleg='scope'), alt=dict(digit38='digit3', digit39='digit3'), fixed=['wallstars', 'rays', 'discorod', 'flakes'],
     dens=dict(wallstars=.25, arch=1.0, archgold=1.0, disco=1.6, discorod=.5, cake=2.2, cakestand=1.2, scope=1.5, scopeleg=1.0, rays=1.2, flakes=1.2, starpillow=1.1, gift1=1.2, gift3=1.05, gift4=1.2, hatcat=3.4, hatpig=3.4, digit0=1.15, digit1=1.15, digit2=1.15, digit3=1.15, digit38=1.15, digit39=1.15, garland=1.1, confetti=.5, popper=1.7, tea=2.6, curtainL=.85, curtainR=.85, shell=.46, floor=.55),
     gloss=dict(wallstars=.55, arch=.62, archgold=1.0, disco=1.0, discorod=.8, cake=.22, cakestand=.45, scope=.55, scopeleg=.25, rays=.8, flakes=.9, gift1=.20, gift3=.20, gift4=.35, hatcat=.2, hatpig=.2, digit38=1.0, digit39=1.0, popper=.4, tea=.6, curtainL=.05, curtainR=.05))

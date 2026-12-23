@@ -2,10 +2,15 @@
 /* Màn chờ đầu tiên. Người mới thấy nền sân khấu của trang chào mừng, người đang dùng thấy nền của sổ.
    Trang chào mừng chờ thêm một nhịp để kéo màn thẳng vào sân khấu 3D; mạng chậm thì vẫn mở ra cho đọc chữ trước. */
 (function(){var q=location.search,H=document.documentElement,g=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},
-st=/[?&]chao\b/.test(q)||!(g('tedu_landing_v1')||/[?&]preview\b/.test(q)||/^#pslip=/.test(location.hash)),dk=g('tedu_dark')==='1',done=0,d=new Date(),pv=/[?&]preview=?(\w*)/.exec(q),nl=pv?pv[1]==='noel':d.getMonth()===11&&d.getDate()>17&&d.getDate()<27;
-if(nl)H.dataset.fest='noel';                /* mùa Noel thì màn chờ cũng đỏ ngay từ đầu */
+st=/[?&]chao\b/.test(q)||!(g('tedu_landing_v1')||/[?&]preview\b/.test(q)||/^#pslip=/.test(location.hash)),dk=g('tedu_dark')==='1',done=0,d=new Date(),y=d.getFullYear(),md=(d.getMonth()+1)*100+d.getDate(),
+/* bốn dịp lớn: màn chờ khoác màu của căn phòng ngay từ đầu. Mùng 1 Tết của mười năm tới chỉ để chọn màu ở đây, lịch thật do app tự tính */
+M={2027:206,2028:126,2029:213,2030:202,2031:123,2032:211,2033:131,2034:219,2035:208,2036:128}[y],t=M?(new Date(y,d.getMonth(),d.getDate())-new Date(y,(M/100|0)-1,M%100))/864e5:99,
+pv=/[?&]preview=?(\w*)/.exec(q),f=pv?pv[1]||'tet':md>1217&&md<1227?'noel':md>1226||md<104?'newyear':md===213||md===214?'valentine':t>=-10&&t<=15?'tet':'',
+/* màu thanh trình duyệt: sân khấu chào mừng, trang sáng, trang tối */
+C={noel:['#3A0B10','#7E161F','#1D070A'],newyear:['#0A1238','#16266F','#080D2A'],tet:['#5E0F08','#FFC633','#1C0804'],valentine:['#3B0718','#FF9FB7','#1C0510']}[f];
+if(C)H.dataset.fest=f;else C=['#121A4B','#74B6FA','#0A0E22'];
 H.classList.add(st?'cho-st':dk?'cho-dk':'cho');
-document.querySelector('meta[name="theme-color"]').content=st?(nl?'#3A0B10':'#121A4B'):dk?(nl?'#1D070A':'#0A0E22'):nl?'#7E161F':'#EDF0FA';
+document.querySelector('meta[name="theme-color"]').content=C[st?0:dk?2:1];
 window.mo27=function(){if(done)return;done=1;requestAnimationFrame(function(){H.classList.add('ok27');setTimeout(function(){var e=document.getElementById('sp27');if(e)e.remove();},700);});};
 document.addEventListener('DOMContentLoaded',function(){setTimeout(window.mo27,st?1400:60);});})();
 </script>

@@ -17,7 +17,7 @@ def spill(x, cov):
     for a, w in lv[-2::-1]: out = np.where(w > .5, a, cv2.resize(out, a.shape[1::-1], interpolation=cv2.INTER_LINEAR).reshape(a.shape))
     return np.where((d <= 2.6)[..., None], near, out)
 for pk in sys.argv[3:]:
-    tot = 0; SC = dict(MAX); rm = json.load(open(os.path.join(B, pk+'.json'))).get('room')
+    tot = 0; SC = dict(MAX); rm = json.load(open(os.path.join(B, pk+'.json'))); rm = rm.get('room') or rm.get('layers')
     for m in SC:
         if not os.path.exists(os.path.join(B, '%s.%s.npy' % (pk, m))): continue
         x = np.load(os.path.join(B, '%s.%s.npy' % (pk, m))).astype('f4'); cov = x[..., 3] > .5; x = x[..., :3]

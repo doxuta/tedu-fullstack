@@ -5,7 +5,8 @@
 
 <p align="center">
   <a href="https://tedu-app.netlify.app"><b>Bản chạy thật (Netlify)</b></a> ·
-  <a href="https://tedu-app.netlify.app/?preview=newyear"><b>Xem trước giao diện Năm mới 2027</b></a> ·
+  <a href="https://tedu-app.netlify.app/?preview=newyear"><b>Xem trước Năm mới 2027</b></a> ·
+  <a href="https://tedu-app.netlify.app/?preview=tet"><b>Xem trước Tết Đinh Mùi</b></a> ·
   <a href="https://github.com/doxuta/tedu"><b>Repo web một tệp</b></a>
 </p>
 
@@ -47,9 +48,20 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 
 Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng thành từng lớp rồi trộn lại bằng một máy vẽ WebGL2 tự viết, không dùng thư viện. Đèn rọi có bóng đổ thật. Máy yếu thì tự hạ độ nét, máy không có WebGL2 thì app vẫn chạy đủ, chỉ không có phòng 3D. Cách dựng lại và cách thêm một ngày lễ nằm ở [web27/README.md](web27/README.md).
 
-![Phòng dạy học đêm Noel: tường đỏ, rèm kẻ ô, lò sưởi cháy bập bùng, nến quanh phòng, cây thông bên cửa sổ tuyết](docs/screenshots/2027-noel.jpg)
+**Căn phòng thay áo theo mùa.** Bốn dịp lớn có hẳn một căn phòng riêng dựng lại từ đầu, và cả app đổi màu theo.
 
-Căn phòng thay áo theo mùa. Noel là một đêm đông ấm: tường đỏ, rèm kẻ ô, nến khắp phòng (rê vào thì ngọn lửa ngả theo, bấm là tắt rồi tự cháy lại), lò sưởi bùng lên khi thêm củi, chú mèo nằm sưởi bên lò, tuyết rơi ngoài cửa sổ. Cả app khoác nhung đỏ cùng căn phòng. Từ 27/12 tới Năm mới có bóng bay số, đếm ngược và pháo hoa. Xem trước một dịp bằng `?preview=noel` hay `?preview=newyear`, thêm `&chao` để đứng ở trang chào mừng.
+| ![Đêm Noel: tường đỏ, rèm kẻ ô, lò sưởi cháy, nến quanh phòng, cây thông bên cửa sổ tuyết](docs/screenshots/2027-noel.jpg) | ![Đêm giao thừa: tường sao, vòm bóng bay, bóng số 2027, quả cầu gương, pháo hoa trên thành phố](docs/screenshots/2027-newyear.jpg) |
+|:---:|:---:|
+| **Noel**, 18/12 đến 26/12 | **Đêm giao thừa**, 27/12 đến 3/1 |
+| ![Sáng mùng Một: tường vôi vàng, gạch bông, cây mai treo lì xì, câu đối, đèn lồng, mâm quả](docs/screenshots/2027-tet.jpg) | ![Chiều Valentine: chùm bóng tim, gấu bông, bình hồng, khinh khí cầu trái tim ngoài cửa sổ](docs/screenshots/2027-valentine.jpg) |
+| **Tết**, 20 tháng Chạp đến rằm tháng Giêng | **Valentine**, 13/2 và 14/2 |
+
+- **Noel:** rê qua thì ngọn nến ngả theo, bấm là tắt rồi tự cháy lại; thêm củi thì lò sưởi bùng lên.
+- **Đêm giao thừa:** quả cầu gương rắc đốm sáng khắp phòng, đồng hồ đếm ngược, một nút bấm là pháo hoa nở trên thành phố.
+- **Tết:** hái lộc trên cây mai, mở bao lì xì ra một lời chúc, đoàn lân múa ngang cửa sổ. Con vật của năm và năm can chi tự đổi theo lịch âm.
+- **Valentine:** bấm vào chùm bóng để thả tim, mở lá thư trên bàn, thổi nến.
+
+Mười mấy dịp còn lại (8/3, 30/4, Trung thu, 20/11...) dùng phòng ngày thường, tường và rèm tự sơn lại theo màu của dịp. Xem trước dịp nào cũng được bằng `?preview=`: [`noel`](https://tedu-app.netlify.app/?preview=noel), [`newyear`](https://tedu-app.netlify.app/?preview=newyear), [`tet`](https://tedu-app.netlify.app/?preview=tet), [`valentine`](https://tedu-app.netlify.app/?preview=valentine); thêm `&chao` để đứng ở trang chào mừng.
 
 ---
 
@@ -72,8 +84,8 @@ Chạy offline sẵn, dán key Gemini (miễn phí) là trò chuyện thoải m�
 
 **🎉 20 ngày lễ tự động** — thuật toán âm lịch (UTC+7) tính đúng Tết, Trung thu, Giỗ Tổ...
 cho **mọi năm về sau**, ghi đúng năm can chi (Đinh Mùi 2027 → Mậu Thân 2028 → ...).
-Tới dịp nào thì màu nhấn, câu chúc và hạt rơi trong phòng đổi theo dịp đó.
-Năm mới 2027 có trọn bộ đồ trang trí 3D, đồng hồ đếm ngược và pháo hoa ngoài cửa sổ.
+Noel, Năm mới, Tết và Valentine có phòng 3D riêng; các dịp khác thì tường, rèm, màu trang và câu chúc đổi theo.
+Tất cả tự bật đúng ngày và tự trả lại phòng thường khi hết lễ.
 
 **☁️ Tài khoản & vận hành** — đăng nhập Google, mỗi giáo viên một sổ riêng tự đồng bộ,
 chế độ demo đầy dữ liệu mẫu, trang quản trị (khoá tài khoản, bảo trì, thông báo),

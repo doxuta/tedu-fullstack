@@ -89,11 +89,11 @@ let FEST27=null; /* dịp lễ đang bật (mục 12) */
 function partOfDay27(){const h=new Date().getHours();return h<4?'tối':h<11?'sáng':h<14?'trưa':h<18?'chiều':'tối';}
 function room27(){ if(landOn27())return;
   const h=new Date().getHours()+new Date().getMinutes()/60, r=document.documentElement.style, dark=document.body.classList.contains('dark');
-  const f=FEST27&&FEST27.amb, a=dark?['#2A2140','#14264A']:f?f:h<5.5||h>=18.6?['#E6E3FF','#DCE8FF']:h<8?['#FFE6D6','#E3ECFF']:h>=16.3?['#FFE0C4','#EDE4FF']:['#FFF1DC','#DDEBFF'];
+  const f=FEST27&&FEST27.amb, a=dark?['#2A2140','#14264A']:f?f:h<5.5||h>=18.6?['#C9C2FF','#6E97F2']:h<8?['#FFE9C8','#9CD2FF']:h>=16.3?['#FFD9BE','#8FB4FF']:['#E9F7FF','#92D0FF'];
   r.setProperty('--amb1',a[0]); r.setProperty('--amb2',a[1]);
   if(Room27.S.ok){const S=Room27.S,m=FEST27&&FEST27.mood;/* dịp lễ có giờ riêng: Noel thì trong phòng luôn là buổi tối */
-    if(!S.stg&&!S.lapse){if(m){S.hour=m.hour;S.hourF=1;}else if(S.hourF){S.hour=null;S.hourF=0;}}
-    Room27.mood(m?{dark:dark?m.night:m.dark,lamp:1}:{dark:dark?1:0,lamp:dark?1:(h<6||h>=17.6?.62:0)});if(!S.lapse&&(S.hour===undefined||S.hour===null))S.partyG=party27();}
+    if(!S.stg&&!S.lapse){if(m){S.hour=dark&&m.hourN?m.hourN:m.hour;S.hourF=1;}else if(S.hourF){S.hour=null;S.hourF=0;}}
+    /* ngày thường: trời tối dần thì phòng dịu xuống, đèn bàn và dây đèn ấm lên */const n=Math.max(0,Math.min(1,h<12?(6.4-h)/1.1:(h-17.3)/1.5));Room27.mood(m?{dark:dark?m.night:m.dark,lamp:dark||m.lamp===undefined?1:m.lamp}:{dark:dark?1:n*.34,lamp:dark?1:n?.5+n*.5:0});if(!S.lapse&&(S.hour===undefined||S.hour===null))S.partyG=party27();}
   bar27();
 }
 
@@ -136,26 +136,33 @@ const PICK27={
   piggy:{p:'fees',t:'Học phí'}, slip:{p:'fees',t:'Học phí chưa thu'}, paper:{p:'scores',t:'Điểm kiểm tra'}, binders:{p:'lessons',t:'Giáo án'}, laptop:{p:'ai',t:'Trợ lý AI'}, phone:{p:'contact',t:'Liên lạc'},
   popper:{t:'Pháo giấy'}, tree:{t:'Cây thông'}, flower:{t:'Hoa trạng nguyên'}, lamp:{t:'Đèn bàn'}, cat:{t:'Mèo Mướp'}, clock:{t:'Đồng hồ'},
   digits:{t:'Năm mới'}, disco:{t:'Quả cầu gương'}, scope:{t:'Kính thiên văn'}, cake:{t:'Bánh kem năm mới'},
+  bongtim:{t:'Chùm bóng tim'}, gau:{t:'Gấu bông'}, hoahong:{t:'Bình hồng'}, socola:{t:'Sô cô la'}, thu:{t:'Thư tay'},
+  mai:{t:'Cây mai'}, dao:{t:'Cành đào'}, de:{t:'Năm con Dê'}, mam:{t:'Mâm quả'}, banh:{t:'Bánh chưng, bánh tét'}, mut:{t:'Khay mứt'}, lixi:{t:'Bao lì xì'}, den:{t:'Đèn lồng'}, doi:{t:'Câu đối'}, phao:{t:'Dây pháo'}, cuc:{t:'Cúc mâm xôi'},
   hearth:{t:'Lò sưởi'}, candles:{t:'Nến'}, lantern:{t:'Đèn lồng'}, tea:{t:'Ca cao nóng'}
 };
 /* mấy cụm nến trong phòng đều là một thứ; ly trà sữa ngày thường thì không có nhãn */
-const pk27=k=>/^candles\d$/.test(k||'')?'candles':/^digit\d+$/.test(k||'')?'digits':k==='tea'&&!Room27.S.meta.steam&&!Room27.S.meta.fizz?'':k;
+const pk27=k=>/^candles\d$/.test(k||'')?'candles':/^digit\d+$/.test(k||'')?'digits':/^(den|doi|cuc)\d$/.test(k||'')?k.slice(0,3):k==='tea'&&!Room27.S.meta.steam&&!Room27.S.meta.fizz?'':k;
 /* món đồ đại diện đứng ở đầu mỗi trang: đúng món vừa bấm trong phòng */
 const HEAD27=Object.assign({},ICO27,{dash:null});
-let purr27=0;
+let purr27=0, be27=0, loc27=-1;
+/* hái lộc đầu năm, mở bao lì xì: mỗi lần một lời chúc, không lặp lại câu vừa rồi */
+const LOC27=['Học trò nào cũng tiến bộ thấy rõ','Lịch dạy kín mà vẫn ngủ đủ giấc','Học phí thu đủ, không phải nhắc ai','Năm nay có em đạt điểm mười','Phụ huynh quý, học trò thương','Giọng nói trong veo, cả năm không khản tiếng','Thêm lớp mới, bớt việc sổ sách','Mỗi buổi dạy là một buổi vui','Phấn không gãy, mực không lem, bài nào cũng hiểu','Đi dạy về vẫn còn sớm để ăn cơm nhà'];
+const THU27=['Hôm nay dạy xong sớm, mình đi ăn nhé','Có người đang đợi bạn tan lớp','Giỏi nhất là lúc bạn giảng bài mà mắt sáng lên','Nhớ uống nước, giọng khàn là có người xót','Cảm ơn bạn vì đã kiên nhẫn với từng đứa nhỏ','Hoa thì tàn, còn bạn thì cứ thế mà rạng rỡ'];let thu27=-1;
+function doc27(){let i;do{i=Math.random()*THU27.length|0;}while(i===thu27);thu27=i;toast('“'+tTxt(THU27[i])+'”');}
+function hai27(){let i;do{i=Math.random()*LOC27.length|0;}while(i===loc27);loc27=i;toast(tTxt('Lộc đầu năm')+': '+tTxt(LOC27[i]));}
 /* kho đồ 3D: cạnh trang web; mở tệp HTML rời thì lấy từ GitHub Pages */
 const A27=['assets27/','https://doxuta.github.io/tedu/assets27/'];
 /* từ 24 đến 26/12, trong sổ của Quỳnh, hộp quà cạnh chú mèo mở ra tấm thiệp */
 const gift27=k=>/^gift\d$/.test(k||'')&&nlCardOn();
 function roomLabel27(k,raw){
   if(gift27(k))return {t:'Quà của Quỳnh',s:'Bấm để mở thiệp'};
-  k=pk27(k); const q=PICK27[k]; if(!q)return null; const today=todayStr(), T0=t=>tTxt(t); let t=T0(k==='tea'&&Room27.S.meta.fizz?'Nước táo sủi bọt':q.t), s='';
+  k=pk27(k); const q=PICK27[k]; if(!q)return null; const today=todayStr(), T0=t=>tTxt(t); let t=T0(k==='tea'&&Room27.S.meta.fizz?'Nước táo sủi bọt':k==='tea'&&Room27.S.parts.mai?'Ấm trà':q.t), s='';
   if(k==='board'||k==='notebook'){const c=classesOnDay(new Date().getDay(),today),left=c.filter(x=>!findAtt(today,x.id)).length;s=c.length?(left?left+' ca hôm nay chưa điểm danh':'Hôm nay đã điểm danh đủ'):'Hôm nay không có ca dạy';}
   else if(k==='calendar')s=DAYS.find(d=>d.v===dowOf(today)).l+', '+fmtD(today);
   else if(k==='books'){const i=+String(raw).slice(4),c=roomCls27()[i];s=c?c.name:DB.classes.length+' lớp';}
   else if(k==='cork')s=DB.students.filter(x=>x.status==='active').length+' em đang học';
   else if(k==='piggy'){const a=paidRecently(30);s=a>0?'Đã thu '+fmtM(a)+' trong 30 ngày':'Chưa thu khoản nào gần đây';}
-  else if(k==='slip'){const o=DB.students.map(x=>sessMoneyOf(outstandingOf(x.id),x)).filter(v=>v>0);s=o.length?fmtM(o.reduce((a,b)=>a+b,0))+' · '+o.length+' em':'Đã thu đủ';}
+  else if(k==='slip'){const o=DB.students.map(x=>sessMoneyOf(outstandingOf(x.id),x)).filter(v=>v>0);s=o.length?fmtM(o.reduce((a,b)=>a+b,0))+' · '+T0(o.length+' em'):'Đã thu đủ';}
   else if(k==='paper'){const l=[...DB.scores].sort((a,b)=>b.date.localeCompare(a.date))[0],st=l&&studentById(l.studentId);s=st?'Mới nhất: '+st.name.split(' ').pop()+' '+String(l.score).replace('.',',')+' điểm':'Chưa có bài nào';}
   else if(k==='binders')s=DB.lessons.length+' bài ghi · '+DB.docs.length+' tài liệu';
   else if(k==='laptop')s='Hỏi hoặc ra lệnh bằng lời';
@@ -164,8 +171,25 @@ function roomLabel27(k,raw){
   else if(k==='cat')s=performance.now()-purr27<2600?'Grừ… grừ…':Room27.S.meta.fire?'Nằm sưởi cạnh lò':'Đang ngủ';
   else if(k==='hearth')s='Bấm để thêm củi';
   else if(k==='candles'||k==='lantern')s='Bấm để thổi, lát sau nến tự cháy lại';
+  else if(k==='thu')s='Bấm để đọc một lá';
+  else if(k==='gau')s='Ôm một cái cho đỡ mệt';
+  else if(k==='hoahong')s='Hai mươi mốt bông, bông nào cũng tươi';
+  else if(k==='socola')s='Mời bạn một viên';
+  else if(k==='bongtim')s='Bấm để thả tim';
+  else if(k==='mai')s='Bấm để hái lộc';
+  else if(k==='lixi')s='Bấm để mở một lời chúc';
+  else if(k==='de'){s=performance.now()-be27<1800?'Be… be…':'Dê canh sổ sách cho bạn ăn Tết';}
+  else if(k==='mam')s='Cầu, sung, vừa, đủ, xài';
+  else if(k==='doi')s=DOI27[1]+' / '+DOI27[0];
+  else if(k==='banh')s='Để dành đãi học trò tới chúc Tết';
+  else if(k==='mut')s='Mời bạn một miếng';
+  else if(k==='den')s='Tối đến là đèn sáng';
+  else if(k==='phao')s='Pháo giấy thôi, bấm cho vui';
+  else if(k==='dao')s='Chút xuân miền Bắc';
+  else if(k==='cuc')s='Tròn đầy cả năm';
+  else if(k==='tea'&&Room27.S.parts.mai)s='Mời khách ly trà đầu năm';
   else if(k==='tea')s=Room27.S.meta.fizz?'Cụng ly mừng một năm dạy tốt':'Giảng bài xong rồi uống';
-  else if(k==='digits'){const y=newYear27(FEST27&&FEST27.date===today?null:FEST27&&FEST27.date),n=Math.ceil((new Date(y,0,1)-new Date())/864e5);t=T0('Năm')+' '+y;s=n>0?'Còn '+n+' ngày nữa':'Chúc một năm thật nhiều học trò ngoan';}
+  else if(k==='digits'){const y=newYear27(FEST27&&FEST27.date===today?null:FEST27&&FEST27.date),g=Math.floor((new Date(y,0,1)-new Date())/36e5),n=Math.floor(g/24);t=T0('Năm '+y);s=g<0?'Chúc một năm thật nhiều học trò ngoan':n?'Còn '+n+' ngày '+g%24+' giờ nữa':g?'Còn '+g+' giờ nữa':'Chỉ còn vài phút nữa';}
   else if(k==='disco')s='Bấm để đổi màu đèn';
   else if(k==='scope')s='Bấm để ngắm pháo hoa';
   else if(k==='cake')s='Bấm để đốt pháo bông';
@@ -234,7 +258,9 @@ function stage27(){
   if(g){if(Room27.S.stg||Show27.ready())Show27.gate(g);else Show27.wt=setTimeout(stage27,80);return;} if(Room27.S.stg)Show27.stop(); placeRoom27(cur);
 }
 function pickRoom27(k){ if($27('#gateRoot .gate'))return; if(gift27(k)){setTimeout(nlOpenCard,420);return;}
-  if(k==='lamp'){toggleDark();return;} if(k==='cat'){purr27=performance.now();Room27.act('purr',true);setTimeout(()=>Room27.wake(),2700);return;} if(k==='popper'){pop27(true);return;} if(k==='disco'){Room27.F.disco();return;} if(k==='scope'){Room27.act('scope',true);show27();return;} if(k==='cake'){Room27.act('cake',true);return;} if(pk27(k)==='digits'){Room27.F.digits();return;} if(k==='tree'||k==='flower'||k==='hearth'){Room27.act(k,true);return;} if(pk27(k)==='candles'||k==='lantern'){Room27.blow(k);return;} if(k==='clock'||k==='tea')return;
+  if(k==='lamp'){toggleDark();return;} if(k==='cat'){purr27=performance.now();Room27.act('purr',true);setTimeout(()=>Room27.wake(),2700);return;} if(k==='popper'){pop27(true);return;} if(k==='thu'){Room27.act('thu',true);setTimeout(doc27,320);return;} if(k==='bongtim'){Room27.act('bongtim',true);const c=[Room27.hexl('#E3264F'),Room27.hexl('#FF8FAB'),Room27.hexl('#FFFFFF')];Room27.F.burst(34,-3.62,1.9,1.1,c,2);return;}
+  if(k==='mai'||k==='lixi'){Room27.act(k,true);setTimeout(hai27,k==='mai'?520:260);return;} if(k==='de'){be27=performance.now();Room27.act('de',true);setTimeout(()=>Room27.wake(),1900);return;} if(k==='phao'){Room27.act('phao',true);pop27(true);return;} if(/^(dao|mam|banh|mut|den\d|doi\d|cuc\d|gau|hoahong|socola)$/.test(k)){Room27.act(k,true);return;}
+  if(k==='disco'){Room27.F.disco();return;} if(k==='scope'){Room27.act('scope',true);show27();return;} if(k==='cake'){Room27.act('cake',true);return;} if(pk27(k)==='digits'){Room27.F.digits();return;} if(k==='tree'||k==='flower'||k==='hearth'){Room27.act(k,true);return;} if(pk27(k)==='candles'||k==='lantern'){Room27.blow(k);return;} if(k==='clock')return; if(k==='tea'){Room27.act('tea',true);return;}
   const q=PICK27[k]; if(q&&q.p)Room27.fly(k,()=>go27(()=>nav(q.p),q.p));
 }
 function hint27(){
@@ -403,6 +429,7 @@ function shell27(){
   /* nút tìm nhanh trên máy tính */
   const f=document.createElement('button'); f.id='find27btn'; f.type='button'; f.innerHTML=ic('search',16)+'<span>Tìm nhanh</span><kbd>'+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl ')+'K</kbd>'; f.onclick=()=>find27(); nv.before(f);
   addEventListener('resize',()=>{glide27();}); document.fonts&&document.fonts.ready.then(glide27);
+  addEventListener('scroll',()=>document.documentElement.classList.toggle('cuon27',scrollY>10),{passive:true});
   /* mọi nút chuyển trang trong app đều đi qua cùng một kiểu chuyển cảnh */
   document.addEventListener('click',e=>{
     const el=e.target.closest&&e.target.closest('[onclick]'); if(!el||e.defaultPrevented)return;
@@ -547,38 +574,50 @@ function findGo27(i){const o=findList27[i];if(!o)return;document.getElementById(
    amb: ánh sáng nền trang · acc: màu nhấn · pack: gói đồ 3D (assets27/<tên>.bin) · rain: thứ rơi trong phòng
    bulbs: màu dây đèn · fw: pháo hoa ngoài cửa sổ buổi tối · snow: tuyết ngoài cửa sổ · hi: lời chào */
 const lin27=h=>Room27.hexl(h);
+/* năm âm lịch theo cách gọi của từng tiếng: Đinh Mùi, Year of the Goat, 정미년 */
+const tetHi27=y=>{const c=((y-4)%10+10)%10,k=((y-4)%12+12)%12;return LANG==='en'?'Happy Lunar New Year, Year of the '+['Rat','Ox','Tiger','Cat','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'][k]:LANG==='ko'?'갑을병정무기경신임계'[c]+'자축인묘진사오미신유술해'[k]+'년 새해 복 많이 받으세요':'Chúc mừng năm mới '+canChiOf(y);};
 const FESTS27={
-  newyear:{pack:'newyear',bunt:1,acc:'#D9821B',amb:['#FFE6BE','#E6DEFF'],bulbs:['#FF6A4D','#FFC531','#35C08B','#4A86FF','#FF7FB0'],fw:1,pop:['#FF7A5C','#FFC531','#35C08B','#4A86FF','#FF9FB6','#A48BFF'],
-    flag:['CHÚC MỪNG NĂM MỚI','HAPPY NEW YEAR','새해 복 많이 받으세요'],hi:d=>'Chúc mừng năm mới '+newYear27(d)},
-  tet:{acc:'#D8341F',amb:['#FFD9C2','#FFF0C9'],bulbs:['#FF5A3D','#FFC531'],rain:{c:['#FFC51F','#FFD755'],k:1,s:.030,r:.8,rate:1.6},hi:d=>'Chúc mừng năm mới '+canChiOf(tetYearOf(d))},
-  valentine:{acc:'#E5316B',amb:['#FFD6E3','#F6E0FF'],bulbs:['#FF6E9C','#FFD0DD'],rain:{c:['#FF5C8A','#FF9DBB','#FFFFFF'],k:2,s:.034,rate:1.4},hi:()=>'Valentine ngọt ngào'},
-  phunu83:{acc:'#D6336C',amb:['#FFDDE8','#FFF1D6'],bulbs:['#FF8FB1','#FFE08A'],rain:{c:['#FF9DBB','#FFC9D8','#FFFFFF'],k:1,s:.030,r:.9,rate:1.3},hi:()=>'Chúc mừng Quốc tế Phụ nữ 8/3'},
-  phunu2010:{acc:'#C2418C',amb:['#FFDCEB','#E9E1FF'],bulbs:['#FF9DC4','#D9C2FF'],rain:{c:['#F7A8C9','#FFFFFF','#E7C4FF'],k:1,s:.030,r:.9,rate:1.3},hi:()=>'Chúc mừng Ngày Phụ nữ Việt Nam 20/10'},
-  gioto:{acc:'#B4552D',amb:['#FFE3C2','#FFEFD9'],hi:()=>'Giỗ Tổ Hùng Vương, mùng 10 tháng Ba'},
-  thongnhat:{acc:'#D8341F',amb:['#FFD8CC','#FFF1C6'],bulbs:['#FF4B3E','#FFD23F'],fw:1,rain:{c:['#FFD23F','#FF5A3D'],k:5,s:.030,rate:1.1},hi:()=>'Mừng ngày thống nhất 30/4 và Quốc tế Lao động 1/5'},
-  thieunhi:{acc:'#1E88E5',amb:['#FFEFC2','#D3F0FF'],bulbs:['#FF6A4D','#FFC531','#35C08B','#4A86FF'],pop:['#FF7A5C','#FFC531','#35C08B','#4A86FF'],hi:()=>'Vui Tết Thiếu nhi 1/6'},
-  giadinh:{acc:'#0E9F6E',amb:['#FFE9D2','#DDF5E6'],rain:{c:['#FF8FA3','#FFC2CC'],k:2,s:.026,rate:.8},hi:()=>'Ngày Gia đình Việt Nam 28/6'},
-  hanthuc:{acc:'#3A9D6E',amb:['#EAF6DC','#FFF3D9'],hi:()=>'Tết Hàn thực, mùng 3 tháng Ba'},
-  phatdan:{acc:'#C98A16',amb:['#FFF0C4','#FBE0F0'],bulbs:['#FFD98A','#FFB3CF'],rain:{c:['#FFC4DB','#FFFFFF'],k:1,s:.032,r:1,rate:.9},hi:()=>'Mùa Phật đản an lành'},
-  doanngo:{acc:'#C2410C',amb:['#FFE4B8','#E3F5D0'],hi:()=>'Tết Đoan Ngọ, mùng 5 tháng Năm'},
-  vulan:{acc:'#C2415D',amb:['#FFDDE0','#FFF0DC'],rain:{c:['#E5506B','#FF9DAE','#FFFFFF'],k:1,s:.030,r:.95,rate:1.1},hi:()=>'Mùa Vu Lan báo hiếu'},
-  quockhanh:{acc:'#D8341F',amb:['#FFD3C7','#FFF0BE'],bulbs:['#FF4B3E','#FFD23F'],fw:1,rain:{c:['#FFD23F'],k:5,s:.032,rate:1.1},hi:()=>'Mừng Quốc khánh 2/9'},
-  khaigiang:{acc:'#2E7BFF',amb:['#FFEBC6','#D6E8FF'],pop:['#FF7A5C','#FFC531','#4A86FF'],hi:()=>'Chào năm học mới'},
-  trungthu:{acc:'#E07B12',amb:['#FFE0B0','#D9DCFF'],bulbs:['#FF8A3D','#FFC531','#FF5A3D'],moon:true,hi:()=>'Trung thu trăng tròn, vui phá cỗ'},
-  halloween:{acc:'#E8590C',amb:['#FFD9B0','#E4D6FF'],bulbs:['#FF7A1F','#9B6BFF'],hi:()=>'Halloween vui vẻ'},
-  nhagiao:{acc:'#0E8F63',amb:['#FFE7D2','#DDF3E9'],bulbs:['#FFD98A','#FF9DBB'],rain:{c:['#FF9DBB','#FFE08A','#FFFFFF'],k:1,s:.030,r:.9,rate:1.2},hi:()=>'Tri ân thầy cô 20/11'},
+  newyear:{room:'newyear',bunt:1,city:1,acc:'#D9921A',amb:['#3F5BD0','#2A3FA0'],bulbs:['#FFD37A','#FFE9B8','#FFC04D'],fw:1,pop:['#FFC531','#FFF2DC','#FF7A6B','#7FA8FF','#FFD98A'],rain:{c:['#FFC531','#FFE2A0','#FFF2DC'],k:5,s:.021,rate:.8},
+    bar:['#0A1238','#1B2C80','#070C2A','#24379A'],mood:{hour:21.6,dark:.64,night:.90,grade:{amb:[.58,.64,.92],night:[.87,.95,1.34],lamp:[1.0,.93,.83],flash:1.3,disco:1.15,foil:1}},
+    flagC:'#1E3190',flag:['CHÚC MỪNG NĂM MỚI','HAPPY NEW YEAR','새해 복 많이 받으세요'],hi:d=>'Chúc mừng năm mới '+newYear27(d)},
+  tet:{room:'tet',bunt:1,acc:'#C8281C',amb:['#FFE595','#FFC94A'],bulbs:['#FF6A3D','#FFC531'],fw:1,pop:['#FFC51F','#FF5A3D','#FFE384','#D92B1D','#FF9DB4'],rain:{c:['#FFC51F','#FFD755','#FFE384'],k:1,s:.024,r:.8,rate:1.1},
+    tone:{calendar:'#F0503A',piggy:'#F5708F',clock:'#E9973A',paper:'#F2B12A',notebook:'#2FA57E',cork:'#F08A3C',binders:'#2FA57E',books:'#1F9A8C',gear:'#D98A3C',laptop:'#E4574A',phone:'#2FA57E',house:'#F08A3C',shield:'#2FA57E'},
+    bar:['#5E0F08','#A3231A','#3E0803','#C93423'],mood:{hour:8.8,hourN:20.8,dark:0,night:.90,lamp:.10,grade:{amb:[1.10,.72,.44],night:[.80,.84,1.05],lamp:1.30,pale:.045}},
+    flagC:'#FFE08A',flag:['CHÚC MỪNG NĂM MỚI','HAPPY NEW YEAR','새해 복 많이 받으세요'],hi:d=>tetHi27(tetYearOf(d))},
+  valentine:{room:'valentine',bunt:1,sky:['#7C78DC','#FF9DB4','#FFD29E','#8E4C7E'],acc:'#C81E4A',amb:['#FFD9C2','#FFB3C6'],bulbs:['#FFB08A','#FF9DB6'],rain:{c:['#E3264F','#FF8FAB','#FFC4D0'],k:1,s:.026,r:.9,rate:1.1},pop:['#E3264F','#FF9DB6','#FFFFFF','#F2B96A'],
+    tone:{calendar:'#F0506E',piggy:'#F5708F',clock:'#C98AD0',paper:'#F2B14A',notebook:'#4FB58A',cork:'#F0905C',binders:'#D9608A',books:'#4FB58A',gear:'#C98AD0',laptop:'#B565C9',phone:'#D9608A',house:'#F0905C',shield:'#4FB58A'},
+    bar:['#3B0718','#8A1638','#270410','#B02850'],mood:{hour:17.5,hourN:20.8,dark:.16,night:.90,lamp:.80,grade:{amb:[1.0,.66,.62],night:[.92,.74,1.06],lamp:1.18,pale:.07}},
+    flag:['VALENTINE VUI VẺ','BE MY VALENTINE','해피 밸런타인데이'],hi:()=>'Valentine ngọt ngào'},
+  phunu83:{acc:'#D6336C',bg:'#FFA3C0',paint:['#F4679A','#EC5C90','#FFF0DC','#FFC83A'],amb:['#FFF0D2','#FFC0D4'],bulbs:['#FF8FB1','#FFE08A'],rain:{c:['#FF9DBB','#FFC9D8','#FFFFFF'],k:1,s:.030,r:.9,rate:1.3},hi:()=>'Chúc mừng Quốc tế Phụ nữ 8/3'},
+  phunu2010:{acc:'#C2418C',bg:'#F2A3CF',paint:['#C863C4','#BE59BA','#FFE3F0','#FF8FB8'],amb:['#FFE9D8','#F9C2E0'],bulbs:['#FF9DC4','#D9C2FF'],rain:{c:['#F7A8C9','#FFFFFF','#E7C4FF'],k:1,s:.030,r:.9,rate:1.3},hi:()=>'Chúc mừng Ngày Phụ nữ Việt Nam 20/10'},
+  gioto:{acc:'#B4552D',bg:'#F0B27C',paint:['#D9783A','#D06F33','#8E2F1D','#FFC83A'],amb:['#FFF0CF','#F8CFA4'],hi:()=>'Giỗ Tổ Hùng Vương, mùng 10 tháng Ba'},
+  thongnhat:{acc:'#D8341F',bg:'#FF9C78',paint:['#E5402F','#DB3828','#FFC83A','#FFF0DC'],amb:['#FFF0C0','#FFC0A2'],bulbs:['#FF4B3E','#FFD23F'],fw:1,rain:{c:['#FFD23F','#FF5A3D'],k:5,s:.030,rate:1.1},hi:()=>'Mừng ngày thống nhất 30/4 và Quốc tế Lao động 1/5'},
+  thieunhi:{acc:'#1E88E5',bg:'#6CC2FF',paint:['#22B4DE','#1BABD5','#FF7A5C','#FFC83A'],amb:['#FFF3B5','#9AD8FF'],bulbs:['#FF6A4D','#FFC531','#35C08B','#4A86FF'],pop:['#FF7A5C','#FFC531','#35C08B','#4A86FF'],hi:()=>'Vui Tết Thiếu nhi 1/6'},
+  giadinh:{acc:'#0E9F6E',bg:'#8AD6A6',paint:['#3DB57C','#35AB73','#FFF0DC','#FF8067'],amb:['#FFF1D2','#B4E8C6'],rain:{c:['#FF8FA3','#FFC2CC'],k:2,s:.026,rate:.8},hi:()=>'Ngày Gia đình Việt Nam 28/6'},
+  hanthuc:{acc:'#3A9D6E',bg:'#A0D898',paint:['#6DBB55','#64B14C','#FFF6D8','#FF9DB0'],amb:['#FFF6D8','#C4EAB8'],hi:()=>'Tết Hàn thực, mùng 3 tháng Ba'},
+  phatdan:{acc:'#C98A16',bg:'#FFCB62',paint:['#F2A21E','#E99916','#F58FB4','#F58FB4'],amb:['#FFF7DA','#FFDF98'],bulbs:['#FFD98A','#FFB3CF'],rain:{c:['#FFC4DB','#FFFFFF'],k:1,s:.032,r:1,rate:.9},hi:()=>'Mùa Phật đản an lành'},
+  doanngo:{acc:'#C2410C',bg:'#F2B455',paint:['#E58F24','#DC861B','#3F9D5A','#E0452F'],amb:['#FFF3CF','#F8CF8C'],hi:()=>'Tết Đoan Ngọ, mùng 5 tháng Năm'},
+  vulan:{acc:'#C2415D',bg:'#FFA2B2',paint:['#E8556F','#DF4B66','#FFF0E6','#FFC83A'],amb:['#FFF2DE','#FFC4CE'],rain:{c:['#E5506B','#FF9DAE','#FFFFFF'],k:1,s:.030,r:.95,rate:1.1},hi:()=>'Mùa Vu Lan báo hiếu'},
+  quockhanh:{acc:'#D8341F',bg:'#FF9A74',paint:['#E5402F','#DB3828','#FFC83A','#FFF0DC'],amb:['#FFF0B8','#FFBE9E'],bulbs:['#FF4B3E','#FFD23F'],fw:1,rain:{c:['#FFD23F'],k:5,s:.032,rate:1.1},hi:()=>'Mừng Quốc khánh 2/9'},
+  khaigiang:{acc:'#2E7BFF',bg:'#7ABBFF',amb:['#FFEFC6','#A2D2FF'],pop:['#FF7A5C','#FFC531','#4A86FF'],hi:()=>'Chào năm học mới'},
+  trungthu:{acc:'#E07B12',bg:'#FFB252',paint:['#4A4FC4','#4247B8','#FF8A3D','#FFC83A'],amb:['#FFF0C0','#FFCD88'],bulbs:['#FF8A3D','#FFC531','#FF5A3D'],moon:true,hi:()=>'Trung thu trăng tròn, vui phá cỗ'},
+  halloween:{acc:'#E8590C',bg:'#FF9C4C',paint:['#6F48BC','#663FB2','#FF8A2A','#3BB273'],amb:['#FFE6B8','#FFBE88'],bulbs:['#FF7A1F','#9B6BFF'],hi:()=>'Halloween vui vẻ'},
+  nhagiao:{acc:'#0E8F63',bg:'#8AD6B2',paint:['#1FA37A','#199A72','#FFC83A','#FF8067'],amb:['#FFF0DC','#B2E6CC'],bulbs:['#FFD98A','#FF9DBB'],rain:{c:['#FF9DBB','#FFE08A','#FFFFFF'],k:1,s:.030,r:.9,rate:1.2},hi:()=>'Tri ân thầy cô 20/11'},
   noel:{room:'noel',bunt:1,acc:'#C62828',amb:['#FFD9B8','#FBE3CF'],bulbs:['#FFC873','#FFB45A'],snow:1,tone:{calendar:'#F0604F',piggy:'#EE7F88',clock:'#C98A4B',notebook:'#3DAA78',cork:'#E8A24E',binders:'#3DAA78',books:'#3DAA78',gear:'#C98A4B',laptop:'#E8655F',phone:'#E8A24E',house:'#E8A24E',shield:'#3DAA78'},bar:['#3A0B10','#5E1016','#260609','#7A161D'],mood:{hour:20.4,dark:.64,night:.90,grade:{amb:[.74,.54,.38],night:[.62,.68,.96],lamp:1.16,fire:1.45}},
     flag:['GIÁNG SINH AN LÀNH','MERRY CHRISTMAS','메리 크리스마스'],hi:()=>'Giáng sinh an lành'},
-  bday:{acc:'#D6336C',amb:['#FFDCE8','#FFF0CF'],bulbs:['#FF8FB1','#FFC531','#8FD3FF'],pop:['#FF9FB6','#FFC531','#A48BFF','#8FE0BE'],hi:()=>'Chúc mừng sinh nhật'}
+  bday:{acc:'#D6336C',bg:'#FFA3C6',paint:['#F571A8','#EE679F','#8FD3FF','#FFC83A'],amb:['#FFF1CC','#FFC2D8'],bulbs:['#FF8FB1','#FFC531','#8FD3FF'],pop:['#FF9FB6','#FFC531','#A48BFF','#8FE0BE'],hi:()=>'Chúc mừng sinh nhật'}
 };
 const newYear27=d=>{d=d||todayStr();return +d.slice(5,7)===12?+d.slice(0,4)+1:+d.slice(0,4);};
 function fest27(key,dateOpt){
   const h=document.documentElement, f=key?FESTS27[key]:null, S=Room27.S; FEST27=f?Object.assign({key:key,date:dateOpt||todayStr()},f):null;
-  if(f){h.dataset.fest=key;h.style.setProperty('--acc',f.acc);}else{delete h.dataset.fest;h.style.removeProperty('--acc');}
+  if(f){h.dataset.fest=key;h.style.setProperty('--acc',f.acc);}else{delete h.dataset.fest;h.style.removeProperty('--acc');} if(f&&f.bg)h.style.setProperty('--bg',f.bg);else h.style.removeProperty('--bg');
+  /* dịp nhỏ dùng phòng ngày thường sơn lại: màu trang, màu tường và sân khấu chào mừng cùng một tông */
+  {const w=f&&f.paint?[1,3,5].map(i=>parseInt(f.paint[0].slice(i,i+2),16)):null,m=k=>w.map(v=>Math.round(v*k)).join(','),V=w?{'--tuong':f.paint[0],'--st0':'rgb('+m(.12)+')','--st1':'rgb('+m(.50)+')','--stv':m(.10),'--stb':m(.30),'--stp':'color-mix(in srgb,'+f.bg+' 26%,#fff)','--stq':'color-mix(in srgb,'+f.bg+' 14%,#fff)','--onacc':'color-mix(in oklab,'+f.acc+' 46%,#120A24)'}:{};
+   ['--tuong','--st0','--st1','--stv','--stb','--stp','--stq','--onacc'].forEach(k=>V[k]?h.style.setProperty(k,V[k]):h.style.removeProperty(k));}
   if(f&&f.bunt){h.dataset.bunt='1';h.style.setProperty('--bunt','url('+(location.protocol==='file:'?A27[1]:A27[0])+'bunting-'+key+'.webp'+VER27+')');}else delete h.dataset.bunt;
-  S.grade=f&&f.mood?f.mood.grade:null; S.fwOn=f&&f.fw?1:0; S.snow=f&&f.snow?1:0; S.city=f&&f.city?1:0; S.flagC=f&&f.flagC||null; S.rain=f&&f.rain?Object.assign({},f.rain,{c:f.rain.c.map(lin27)}):null; if(!S.rain)S.bits.length=0;
+  S.grade=f&&f.mood?f.mood.grade:null; S.fwOn=f&&f.fw?1:0; S.snow=f&&f.snow?1:0; S.city=f&&f.city?1:0; S.sky=f&&f.sky||null; S.flagC=f&&f.flagC||null; S.rain=f&&f.rain?Object.assign({},f.rain,{c:f.rain.c.map(lin27)}):null; if(!S.rain)S.bits.length=0;
   if(f&&f.bulbs){const B=f.bulbs.map(lin27);S.bulbC=i=>B[i%B.length];S.bulb=(i,t)=>.45+.75*Math.pow(.5+.5*Math.sin(t*1.7-i*1.26),2);}else S.bulbC=S.bulb=null;
-  if(S.ok){ if(f&&f.fw)Room27.F.flashLayer(); Room27.fest(f&&f.pack||'',f&&f.room||'').then(()=>{if(key==='newyear')Room27.F.year(newYear27(FEST27&&FEST27.date));roomSync27();if(FEST27&&FEST27.pop&&!S.popped){S.popped=1;setTimeout(()=>pop27(),900);}}); }
+  if(S.ok){ if(f&&f.fw)Room27.F.flashLayer(); Room27.fest(f&&f.pack||'',f&&f.room||'').then(()=>{Room27.F.paint(FEST27&&FEST27.paint);if(key==='newyear')Room27.F.year(newYear27(FEST27&&FEST27.date)); if(key==='tet'){const mui=/Mùi$/.test(canChiOf(tetYearOf(FEST27.date)));['de','dehead'].forEach(n=>Room27.show(n,mui));Room27.show('basket',false);}roomSync27();if(FEST27&&FEST27.pop&&!S.popped){S.popped=1;setTimeout(()=>pop27(),900);}}); }
   room27(); roomSync27(); count27();
 }
 /* pháo giấy: hai chùm từ hai góc bàn */
@@ -587,7 +626,7 @@ function pop27(one){ if(landOn27())return; const S=Room27.S, f=FEST27; if(!f||!f
 let ct27=0;
 function count27(){
   clearInterval(ct27); const old=document.getElementById('ny27'); if(old)old.remove(); if(!FEST27||FEST27.key!=='newyear')return;
-  const host=document.getElementById('rm27'); if(!host)return; const el=document.createElement('div'); el.id='ny27'; host.appendChild(el);
+  const host=document.getElementById('rm27'); if(!host)return; const el=document.createElement('div'); el.id='ny27'; if(innerWidth<=900){el.className='out';host.after(el);}else host.appendChild(el);
   el.innerHTML='<div class="ny-t"></div><button type="button" class="btn btn-sm" aria-label="'+tTxt('Bắn pháo hoa')+'">'+ic('zap',15)+'<span>'+tTxt('Bắn pháo hoa')+'</span></button>'; $27('button',el).onclick=show27;
   const y=newYear27(FEST27.date===todayStr()?null:FEST27.date), t=$27('.ny-t',el); let last='';
   const draw=()=>{ if(!el.isConnected){clearInterval(ct27);return;} const left=new Date(y,0,1)-new Date(); let q;
@@ -657,7 +696,7 @@ function party27(){const h=new Date().getHours();return FEST27&&FEST27.fw&&!FEST
     if(e.key==='Escape')menu27(false);
     if(e.key==='Tab'){const m=$27('#confirm2 .confirm-box')||$27('#modalRoot .modal');if(!m)return;const f=$$27('a[href],button,input,select,textarea,[tabindex]',m).filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(!m.contains(document.activeElement)){e.preventDefault();a.focus();}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
   });
-  translateDOM=function(r){_tr(r);aria27(r);relabel27();}; const _lang=setLang; setLang=function(l){_lang(l);koFont27();roomSync27();if(ldOn27){Show27.drawn='';Room27.wake();}};
+  translateDOM=function(r){_tr(r);aria27(r);relabel27();}; const _lang=setLang; setLang=function(l){_lang(l);koFont27();roomSync27();{const e=$27('.hi27');if(e&&FEST27)e.textContent=tTxt(FEST27.hi(FEST27.date));}if(ldOn27){Show27.drawn='';Room27.wake();}};
   applyDark=function(on,a){_dark(on,a);room27();};
   toggleDark=function(){const on=!document.body.classList.contains('dark');try{localStorage.setItem('tedu_dark',on?'1':'0');}catch(e){} const f=()=>applyDark(on,false);
     if(document.startViewTransition&&!RM27()){const h=document.documentElement;h.classList.add('dk27');h.style.setProperty('--dx',(ptr27.x||innerWidth/2)+'px');h.style.setProperty('--dyy',(ptr27.y||innerHeight/2)+'px');document.startViewTransition(f).finished.catch(()=>{}).then(()=>h.classList.remove('dk27'));}else f();
