@@ -66,8 +66,11 @@ chat giáo viên ↔ admin có báo email. Ba ngôn ngữ VI / EN / 한국어. C
 ### Theme 20/10 — nhung hồng thêu kim tuyến, phượng và vườn hồng Tố nữ, thiệp thư tay
 ![Theme 20/10](docs/screenshots/theme-phunu2010.png)
 
-### Theme Noel — giấy ngà, dải thông, tuyết rơi
+### Theme Noel — làng tuyết, dây ô rô, chuông đồng, tuyết rơi
 ![Theme Noel](docs/screenshots/theme-noel.png)
+![Trang giới thiệu đêm Noel](docs/screenshots/theme-noel-landing.png)
+
+Dựng từ tranh và thiệp cổ thuộc phạm vi công cộng, nguồn ghi ở [docs/CREDITS-noel.md](docs/CREDITS-noel.md).
 
 > Xem trực tiếp cả 20 dịp: **https://doxuta.github.io/tedu/?preview** — thanh chuyển lễ ở cạnh dưới.
 > Giao diện Flutter (app/) đồng bộ cùng ngôn ngữ thiết kế vintage với web.
