@@ -17,7 +17,7 @@
 
 | Thư mục | Là gì | Công nghệ |
 |---|---|---|
-| **`TEdu-quan-ly-hoc-sinh.html`** + `assets27/` | Toàn bộ web app trong **một tệp HTML**, kèm một thư mục mô hình 3D (~1,8 MB) | Vanilla JS · WebGL2 tự viết · localStorage · IndexedDB · Firebase (tuỳ chọn) |
+| **`TEdu-quan-ly-hoc-sinh.html`** + `assets27/` | Toàn bộ web app trong **một tệp HTML**, kèm một thư mục mô hình 3D và hình thiệp | Vanilla JS · WebGL2 tự viết · localStorage · IndexedDB · Firebase (tuỳ chọn) |
 | **`web27/`** | Mã nguồn giao diện 2027 và căn phòng 3D dựng bằng code trong Blender | Blender Python · Cycles · WebGL2 · CSS |
 | **`server/`** | API backend tự chủ (thay thế Firebase khi muốn tự host) | TypeScript · Hono · Drizzle ORM · PostgreSQL · WebSocket |
 | **`app/`** | Ứng dụng di động / desktop đa nền tảng — **có chế độ demo chạy ngay, không cần server** | Flutter (iOS · Android · macOS · Windows · Linux) |
@@ -49,7 +49,7 @@ Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng th
 
 ![Phòng dạy học mùa Noel: cây thông bên cửa sổ tuyết, mèo đội mũ, xe trượt bay ngang mặt trăng](docs/screenshots/2027-noel.jpg)
 
-Căn phòng thay đồ theo mùa: Noel 2026 có cây thông bên cửa sổ tuyết, vòng nguyệt quế ôm quanh đồng hồ và xe trượt của ông già Noel bay ngang trời; từ 27/12 tới Năm mới có bóng bay số, đếm ngược và pháo hoa. Xem trước một dịp bằng `?preview=noel` hay `?preview=newyear`, thêm `&chao` để đứng ở trang chào mừng. Giao diện cũ mở bằng `?ui=2026`.
+Căn phòng thay đồ theo mùa: Noel 2026 có cây thông bên cửa sổ tuyết, vòng nguyệt quế ôm quanh đồng hồ và xe trượt của ông già Noel bay ngang trời; từ 27/12 tới Năm mới có bóng bay số, đếm ngược và pháo hoa. Xem trước một dịp bằng `?preview=noel` hay `?preview=newyear`, thêm `&chao` để đứng ở trang chào mừng.
 
 ---
 
@@ -79,19 +79,6 @@ Năm mới 2027 có trọn bộ đồ trang trí 3D, đồng hồ đếm ngượ
 chế độ demo đầy dữ liệu mẫu, trang quản trị (khoá tài khoản, bảo trì, thông báo),
 chat giáo viên ↔ admin có báo email. Ba ngôn ngữ VI / EN / 한국어. Chế độ tối
 (mặc định luôn sáng).
-
----
-
-## Giao diện 2026
-
-Bản "tiệm văn phòng phẩm Sài Gòn 1960" vẫn còn nguyên, mở bằng `?ui=2026`.
-Xem cả 20 dịp lễ của bản này: **https://doxuta.github.io/tedu/?ui=2026&preview**
-
-| ![Noel](docs/screenshots/theme-noel.png) | ![Trung thu](docs/screenshots/theme-trungthu.png) |
-|---|---|
-| ![Tết](docs/screenshots/theme-tet.png) | ![20/10](docs/screenshots/theme-phunu2010.png) |
-
-Tranh và thiệp cổ trong bản Noel đều thuộc phạm vi công cộng, nguồn ghi ở [docs/CREDITS-noel.md](docs/CREDITS-noel.md).
 
 ---
 
@@ -138,7 +125,7 @@ Chi tiết + test + kiến trúc: **[app/README.md](app/README.md)**.
 ```
 TEDU/
 ├── TEdu-quan-ly-hoc-sinh.html   ← web app trọn vẹn trong 1 tệp
-├── assets27/                    ← mô hình 3D đã nướng ánh sáng, đặt cạnh tệp HTML
+├── assets27/                    ← mô hình 3D đã nướng ánh sáng và hình thiệp, đặt cạnh tệp HTML
 ├── web27/                       ← mã nguồn giao diện 2027 (build.py ghép vào tệp HTML)
 │   └── room/                    ← căn phòng 3D dựng bằng Blender Python
 ├── docker-compose.yml           ← Postgres 16 cho server

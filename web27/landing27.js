@@ -175,15 +175,17 @@ function pen27(S,p,k){
 
 /* ---------- đạo diễn ---------- */
 const Show27={
-  T:{},once:{},leaf:-1,kind:'hero',cur:-1,i:0,e:0,tall:false,in:-1,hold:0,holdF:0,fv:0,dirty:true,out:0,busy:0,lp:0,drawn:'',
+  T:{},once:{},leaf:-1,kind:'hero',cur:-1,i:0,e:0,tall:false,in:-1,w0:0,wt:0,fv:0,dirty:true,out:0,busy:0,lp:0,drawn:'',
   L(){return document.getElementById('landing');},
+  /* phòng 3D, đồ trang trí của dịp lễ và phông phấn đã vào chỗ chưa; mạng quá chậm thì chờ tối đa 3,5 giây */
+  ready(){const t=performance.now();if(!this.w0)this.w0=t;return t-this.w0>3500||((!FEST27||!FEST27.pack||!!Room27.S.fest)&&fontOk27());},
   top(s){return s.getBoundingClientRect().top+scrollY;},
   /* từ vị trí cuộn suy ra đang ở giữa chặng nào */
   scroll(){
     const L=this.L();if(!ldOn27||!L||L.style.display==='none')return;const vh=innerHeight,y=scrollY,sec=$$27('.ld-s',L),P=sec.map(s=>{const t=this.top(s);return [t,t+s.offsetHeight-vh];}),N=STOP27.length;P[0][0]=-1e6;
     let i=0;while(i<P.length-1&&y>=P[i+1][0])i++;let e=0;if(i<P.length-1&&y>P[i][1])e=sst27(.10,.90,(y-P[i][1])/Math.max(1,P[i+1][0]-P[i][1]));this.i=i;this.e=e;
     const on=e>.52?i+1:i;if(on!==this.cur){const first=this.cur<0,was=first?'':STOP27[this.cur].k;this.cur=on;const q=STOP27[on];if(was&&was!==q.k){this.T[was]=99;this.settle=was;}if(q.k==='board')this.kind=q.day?'end':'hero';if(!(first&&this.in>=0)){this.T[q.k]=0;this.once={};this.leaf=0;this.lf=0;this.drawn='';}
-      $$27('.ld-nav button',L).forEach(b=>b.classList.toggle('on',+b.dataset.go===on));L.dataset.side=q.side;this.veil();L.classList.toggle('mid',on>0&&on<N-1);}
+      $$27('.ld-nav button',L).forEach(b=>b.classList.toggle('on',+b.dataset.go===on));L.dataset.side=q.side;this.veil();L.classList.toggle('mid',on>0&&on<N-1);bar27();}
     sec.forEach((s,k)=>s.classList.toggle('on',y>P[k][0]-vh*.42&&y<P[k][1]+vh*.34));$27('.ld-top',L).classList.toggle('solid',y>vh*.5);L.classList.toggle('moved',y>vh*.06);L.classList.toggle('day',i+e>N-1.45);this.dirty=true;
   },
   /* màn hình dọc: đo chỗ trống thật giữa thanh trên cùng và khối chữ của từng chặng, món đồ nằm lọt vào đó */
@@ -195,16 +197,16 @@ const Show27={
   veil(){const g=this.gp&&this.gp[this.cur];if(g)this.L().style.setProperty(STOP27[this.cur].side>0?'--va':'--vb',((.97-g[1])*100).toFixed(1)+'%');},
   /* khung hình của một chặng; màn hình dọc thì món đồ nằm nửa trên, chữ nằm nửa dưới */
   frame(f){
-    const S=Room27.S,a=S.W/Math.max(1,S.H),w=this.tall=a<.95,D=Math.PI/180,fov=21*D,yw=f.yaw*D,el=f.el*D;
-    const gp=w&&f.side?this.gaps()[STOP27.indexOf(f)]:null,sp=f.side===0?(Math.max(f.span,3.04/a)):(w?Math.max(f.span*.8,f.tw/a,f.hh/Math.max(.2,gp[1]-gp[0])):f.span*Math.max(1,1.86/a));
-    const R=[Math.cos(yw),0,-Math.sin(yw)],U=[-Math.sin(yw)*Math.sin(el),Math.cos(el),-Math.cos(yw)*Math.sin(el)],h=w?0:-f.side*sp*a*(innerWidth>1180?.196:.215),v=w?(f.side===0?(f.day?-.02:-.115):(gp[0]+gp[1])/2-.5)*sp:S.H<520?.055*sp:(f.day?-.02*sp:0);
+    const S=Room27.S,a=S.W&&S.H?S.W/S.H:innerWidth/innerHeight,w=this.tall=a<.95,D=Math.PI/180,fov=21*D,yw=f.yaw*D,el=f.el*D;
+    const gp=w?(f.side?this.gaps()[STOP27.indexOf(f)]:this.gg):null,sp=f.side===0?Math.max(f.span,3.04/a,gp?1.75/Math.max(.2,gp[1]-gp[0]):0):(w?Math.max(f.span*.8,f.tw/a,f.hh/Math.max(.2,gp[1]-gp[0])):f.span*Math.max(1,1.86/a));
+    const R=[Math.cos(yw),0,-Math.sin(yw)],U=[-Math.sin(yw)*Math.sin(el),Math.cos(el),-Math.cos(yw)*Math.sin(el)],h=w?0:-f.side*sp*a*(innerWidth>1180?.196:.215),v=w?(gp?(gp[0]+gp[1])/2-.5:f.day?-.02:-.115)*sp-(gp&&!f.side?.2:0):S.H<520?.055*sp:(f.day?-.02*sp:0);
     return {t:[0,1,2].map(i=>f.at[i]+R[i]*h+U[i]*v),d:sp/2/Math.tan(fov/2),yaw:yw,el:el,f:fov};
   },
   /* mỗi khung hình: máy quay, đèn, tiết mục */
   tick(S,dt){
     const L=this.L(),st=RM27(),F=Room27.F,N=STOP27.length,A=STOP27[this.i],B=STOP27[Math.min(this.i+1,N-1)],e=this.e,m=(p,q)=>p+(q-p)*e,fa=this.frame(A),fb=this.frame(B),px=S.ptr.in?S.ptr.x-.5:0,py=S.ptr.in?S.ptr.y-.5:0;let busy=this.dirty;this.dirty=false;
     /* mở màn: chỉ có dây đèn; đèn bàn chớp hai nhịp rồi sáng; đèn rọi bật; máy quay tiến vào; phấn bắt đầu viết */
-    let dolly=0,lamp=.72,open=1;if(this.in>=0){/* sân khấu còn tối: chờ đồ trang trí của dịp lễ vào chỗ rồi mới bật đèn; phấn chưa có phông cũng chờ. Mỗi thứ tối đa 3 giây */if(this.in<.3&&this.holdF<3&&FEST27&&FEST27.pack&&!S.fest)this.holdF+=dt;else if(this.in>1.5&&this.in<1.6&&this.hold<3&&!fontOk27())this.hold+=dt;else this.in+=dt;const t=this.in;dolly=Math.pow(1-Math.min(1,t/3.1),3);lamp=t<.40?0:t<.47?.6:t<.56?.08:.72;open=t<1.0?0:1;busy=true;if(t>1.55)this.T.board+=dt;if(t>2.3)L.classList.add('lit');if(t>5||scrollY>innerHeight*.4){this.in=-1;this.T.board=99;this.drawn='';L.classList.add('lit');}}
+    let dolly=0,lamp=.72,open=1;if(this.in>=0){this.in+=dt;const t=this.in;dolly=Math.pow(1-Math.min(1,t/3.1),3);lamp=t<.40?0:t<.47?.6:t<.56?.08:.72;open=t<1.0?0:1;busy=true;if(t>1.55)this.T.board+=dt;if(t>.45)L.classList.add('lit');if(t>5||scrollY>innerHeight*.4){this.in=-1;this.T.board=99;this.drawn='';L.classList.add('lit');}}
     S.tour={t:fa.t.map((v,k)=>m(v,fb.t[k])),d:m(fa.d,fb.d)*(1+dolly*.34)+Math.sin(Math.PI*e)*.95,yaw:m(fa.yaw,fb.yaw)+px*.075-dolly*.16,el:m(fa.el,fb.el)-py*.04+dolly*.05,f:fa.f};S.camK=dolly>0?14:6;
     /* cuối trang: đêm tua nhanh thành sáng, mọi ngọn đèn tắt */
     const g=STOP27[this.cur],day=sst27(N-1.70,N-1,this.i+e),D=Math.hypot(g.to[0]-g.from[0],g.to[1]-g.from[1],g.to[2]-g.from[2]);
@@ -225,10 +227,14 @@ const Show27={
   /* cổng đăng nhập: cùng tấm bảng, cùng ngọn đèn; bảng được lau và viết tiêu đề của cổng */
   gate(g){
     const S=Room27.S,F=Room27.F,t=$27('.gate-title',g);this.title=(t?tTxt(viOf27(t)):'TEdu').replace('TEdu','*TEdu*');this.T.board=RM27()?99:0;this.drawn='';this.in=-1;this.out=0;g.classList.add('r3d');
-    S.scene={board:()=>Chalk27.draw(S,F,S.meta.decal,'gate',this.T.board).run};S.pose=null;S.stg=(s,dt)=>this.gateTick(s,dt,g);this.gateTick(S,0,g);Room27.mount(g,'tour');F.wake();
+    S.scene={board:()=>Chalk27.draw(S,F,S.meta.decal,'gate',this.T.board).run};S.pose=null;S.stg=(s,dt)=>this.gateTick(s,dt,g);
+    /* tới từ trang chào mừng thì máy quay bay tiếp sang bảng; mở thẳng cổng thì đứng sẵn trước bảng ngay khung hình đầu */
+    const fly=S.view==='tour'&&S.cam;this.gk='';g.style.setProperty('--gd',fly?'.5s':'.1s');if(!S.cv.isConnected){S.mood.dark=1;S.mood.lamp=.72;}Room27.mount(g,'tour');this.gateTick(S,.001,g);if(!fly){S.camG=F.goal();S.cam=JSON.parse(JSON.stringify(S.camG));}F.wake();
   },
   gateTick(S,dt,g){
-    const F=Room27.F,q=STOP27[0],f=this.frame(q),px=S.ptr.in?S.ptr.x-.5:0,py=S.ptr.in?S.ptr.y-.5:0,D=Math.hypot(q.to[0]-q.from[0],q.to[1]-q.from[1],q.to[2]-q.from[2]);if(this.out>0)this.out=Math.min(1,this.out+dt/.34);
+    /* màn dọc: tấm bảng nằm giữa khoảng trống phía trên khối nút bấm */
+    const F=Room27.F,q=STOP27[0],now=performance.now(),k=S.W+'x'+S.H+LANG;if(S.W>=S.H*.95)this.gg=null;else if(this.gk!==k||now-this.gt>500){const y=$27('.gate-card',g).getBoundingClientRect().top/S.H;this.gk=k;this.gt=now;this.gg=[.025,y-.03];g.style.setProperty('--gc',((1-y)*100+1.5).toFixed(1)+'%');}
+    const f=this.frame(q),px=S.ptr.in?S.ptr.x-.5:0,py=S.ptr.in?S.ptr.y-.5:0,D=Math.hypot(q.to[0]-q.from[0],q.to[1]-q.from[1],q.to[2]-q.from[2]);if(this.out>0)this.out=Math.min(1,this.out+dt/.34);
     S.tour=Object.assign(f,{yaw:f.yaw+px*.075,el:f.el-py*.04});S.camK=5;S.hour=20.6;Room27.mood({dark:1-this.out,lamp:.72*(1-this.out)});S.dim=q.dim*(1-this.out);S.spotG={at:q.to,from:q.from,ang:Math.atan(q.r/D),k:q.pw*(1-this.out),col:[1,.925,.78]};S.beamK=1;
     let run=false;if(this.T.board<90||this.fv!==fontV27){this.fv=fontV27;if(this.T.board<90)this.T.board+=dt;run=Chalk27.draw(S,F,S.meta.decal,'gate',this.T.board).run;if(!run)this.T.board=99;}
     const c=$27('.gate-card',g);if(c&&S.VP&&!this.tall){const a=F.project([-.62,2.13,.06]),w=(F.project([.55,2.1,.06])[0]-F.project([-1.79,2.1,.06])[0])*S.W;c.style.width=Math.round(w)+'px';c.style.transform='translate('+(a[0]*S.W).toFixed(1)+'px,'+(a[1]*S.H).toFixed(1)+'px) translate(-50%,-50%)';}else if(c)c.style.width='';
@@ -241,12 +247,16 @@ const Show27={
   demo(p){this.leave(()=>{enterDemo();if(p==='att')gotoAtt(todayStr(),DB.classes[0].id);else nav(p);});},
   /* mở/đóng sân khấu */
   start(){
-    const S=Room27.S,L=this.L();demo27();S.scene=SCENE27;S.stg=(s,dt)=>Show27.tick(s,dt);this.cur=-1;this.once={};this.leaf=-1;this.drawn='';this.kind='hero';['board','notebook','calendar','slip','paper','laptop'].forEach(k=>{this.T[k]=0;});
-    const first=!RM27()&&scrollY<40;this.in=first?0:-1;this.hold=this.holdF=0;L.classList.add('r3d');L.classList.toggle('lit',!first);this.scroll();S.bits.length=0;S.spot=null;S.mood.dark=1;S.mood.lamp=0;Room27.mount(document.getElementById('ldCv'),'tour');this.tick(S,.001);S.camG=Room27.F.goal();S.cam=JSON.parse(JSON.stringify(S.camG));Room27.F.applyData();
+    const S=Room27.S,L=this.L();this.gg=null;this.gk='';demo27();S.scene=SCENE27;S.stg=(s,dt)=>Show27.tick(s,dt);this.cur=-1;this.once={};this.leaf=-1;this.drawn='';this.kind='hero';['board','notebook','calendar','slip','paper','laptop'].forEach(k=>{this.T[k]=0;});
+    const first=!RM27()&&scrollY<40;this.in=first?0:-1;L.classList.add('r3d');L.classList.toggle('lit',!first);this.scroll();S.bits.length=0;S.spot=null;S.mood.dark=1;S.mood.lamp=0;Room27.mount(document.getElementById('ldCv'),'tour');this.tick(S,.001);S.camG=Room27.F.goal();S.cam=JSON.parse(JSON.stringify(S.camG));Room27.F.applyData();if(window.mo27)mo27();
   },
   stop(){const S=Room27.S;if(S.parts.popper)S.parts.popper.show=true;Object.assign(S,{hour:null,camK:7,tour:null,scene:null,stg:null,spotG:null,dim:0,pose:null});S.bits.length=0;if(S.ok)Room27.F.applyData();room27();}
 };
+/* Chỉ kéo màn khi mọi thứ đã vào chỗ. Trong lúc chờ, trang vẫn là tiêu đề và hai nút bấm bình thường,
+   không ai phải đứng trước sân khấu tối. */
 function landing27(on){
-  const L=document.getElementById('landing');if(!L)return;const was=ldOn27;ldOn27=on;
-  if(on){if(Room27.S.ok&&!Room27.S.stg)Show27.start();else Show27.scroll();}else if(was)Show27.stop();
+  const L=document.getElementById('landing'),S=Room27.S,W=Show27;if(!L)return;const was=ldOn27;ldOn27=on;clearTimeout(W.wt);
+  if(!on){if(was&&S.stg)W.stop();return;}
+  if(!S.ok||S.stg){W.scroll();return;}
+  if(W.ready())W.start();else{W.scroll();W.wt=setTimeout(()=>{if(ldOn27)landing27(true);},80);}
 }

@@ -37,5 +37,6 @@ app/build/
 # ── Bản thử và ảnh chụp của giao diện 2027 ────────────────
 _ui/
 TEdu-27.html
+TEdu-truoc.html
 __pycache__/
 web27/room/base/

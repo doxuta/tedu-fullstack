@@ -1,0 +1,10 @@
+<script>
+/* Màn chờ đầu tiên. Người mới thấy nền sân khấu của trang chào mừng, người đang dùng thấy nền của sổ.
+   Trang chào mừng chờ thêm một nhịp để kéo màn thẳng vào sân khấu 3D; mạng chậm thì vẫn mở ra cho đọc chữ trước. */
+(function(){var q=location.search,H=document.documentElement,g=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},
+st=/[?&]chao\b/.test(q)||!(g('tedu_landing_v1')||/[?&]preview\b/.test(q)||/^#pslip=/.test(location.hash)),dk=g('tedu_dark')==='1',done=0;
+H.classList.add(st?'cho-st':dk?'cho-dk':'cho');
+document.querySelector('meta[name="theme-color"]').content=st?'#121A4B':dk?'#0A0E22':'#EDF0FA';
+window.mo27=function(){if(done)return;done=1;requestAnimationFrame(function(){H.classList.add('ok27');setTimeout(function(){var e=document.getElementById('sp27');if(e)e.remove();},700);});};
+document.addEventListener('DOMContentLoaded',function(){setTimeout(window.mo27,st?1400:60);});})();
+</script>

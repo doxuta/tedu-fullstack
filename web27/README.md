@@ -5,6 +5,7 @@ Giao diện 2027 được viết ở đây rồi ghép vào `TEdu-quan-ly-hoc-si
 ```
 web27/
 ├── build.py        ghép mọi thứ vào tệp HTML chính (chạy lại bao nhiêu lần cũng được)
+├── dau27.html  cho27.html    màn chờ hiện ngay khi tệp còn đang tải
 ├── room27.js       máy vẽ WebGL2 cho căn phòng 3D: ánh sáng, đèn rọi có bóng, chuyển động từng món
 ├── landing27.js    trang chào mừng: đèn rọi theo từng tính năng, nội dung diễn trên vật thật
 ├── ui27.js         các trang trong app: căn phòng, thẻ, hộp thoại, biểu đồ, tìm nhanh, ngày lễ
@@ -28,9 +29,9 @@ cd web27 && python3 build.py ../TEdu-27.html      # bản thử, không đụng 
 cd .. && python3 -m http.server 8899
 ```
 
-Mở `http://localhost:8899/TEdu-27.html?ui=2027&preview=newyear`. `ui=2026` là giao diện cũ, `preview=<dịp>` xem trước một ngày lễ, thêm `&chao` thì mở thẳng trang chào mừng của dịp đó. Khi ưng thì `python3 build.py` (không tham số) ghép vào tệp chính.
+Mở `http://localhost:8899/TEdu-27.html?preview=newyear`. `preview=<dịp>` xem trước một ngày lễ, thêm `&chao` thì mở thẳng trang chào mừng của dịp đó. Khi ưng thì `python3 build.py` (không tham số) ghép vào tệp chính.
 
-Trong `test/` có bốn trang soi nhanh: `chao-mung.html` (từng chặng của trang chào mừng), `trong-app.html` (các trang trong app, hộp thoại, điện thoại), `gia-ngay.html` (giả ngày giờ để thử lịch bật tắt ngày lễ), `so-ban-cu.html` (đặt bản mới cạnh bản đang chạy để so).
+Trong `test/` có ba trang soi nhanh: `chao-mung.html` (từng chặng của trang chào mừng), `trong-app.html` (các trang trong app, hộp thoại, điện thoại), `gia-ngay.html` (giả ngày giờ để thử lịch bật tắt ngày lễ).
 
 `test/chup/` là bộ kịch bản tự mở Chrome, chụp ảnh và báo lỗi. Lần đầu chạy `npm i` trong thư mục đó, ảnh ra ở `_ui/rd/`:
 
@@ -41,6 +42,7 @@ Trong `test/` có bốn trang soi nhanh: `chao-mung.html` (từng chặng của 
 | `node bam-thu.mjs` | bấm nút "thử" ở trang chào mừng, chụp trang demo mở ra |
 | `node so-mau.mjs` | sổ mẫu vào nhiều ngày khác nhau |
 | `node phong-cham.mjs` | phông chữ về muộn hoặc mất mạng |
+| `node mang-cham.mjs` | người dùng thấy gì trong lúc tải trên mạng 6, 12 và 60 Mbps; `CU=1` là người đang dùng |
 | `node dich.mjs en` | chữ Việt còn sót ở bản tiếng Anh, tiếng Hàn |
 | `node safari.mjs`, `node fps.mjs`, `node readme.mjs vi` | máy Safari, độ mượt, ảnh cho README |
 

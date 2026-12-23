@@ -3,7 +3,6 @@
    Nguyên tắc: KHÔNG đổi dữ liệu, KHÔNG đổi các bước thao tác.
    Chỉ bọc quanh các hàm sẵn có để thay cách trình bày và chuyển động.
    ================================================================ */
-const UI27=!!window.__UI27;
 const RM27=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const $27=(s,r)=>(r||document).querySelector(s);
 const $$27=(s,r)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
@@ -91,6 +90,7 @@ function room27(){ if(landOn27())return;
   const f=FEST27&&FEST27.amb, a=dark?['#2A2140','#14264A']:f?f:h<5.5||h>=18.6?['#E6E3FF','#DCE8FF']:h<8?['#FFE6D6','#E3ECFF']:h>=16.3?['#FFE0C4','#EDE4FF']:['#FFF1DC','#DDEBFF'];
   r.setProperty('--amb1',a[0]); r.setProperty('--amb2',a[1]);
   if(Room27.S.ok){Room27.mood({dark:dark?1:0,lamp:dark?1:(h<6||h>=17.6?.62:0)});if(!Room27.S.lapse&&(Room27.S.hour===undefined||Room27.S.hour===null))Room27.S.partyG=party27();}
+  bar27();
 }
 
 /* ---------- 4. TIẾN ĐỘ THÁNG: mỗi ô là một buổi, bấm vào là mở đúng buổi đó ---------- */
@@ -203,11 +203,19 @@ function placeRoom27(p){
 /* căn phòng đang đứng ở đâu: trang giới thiệu, cổng đăng nhập, hay trang đang mở */
 const landOn27=()=>{const l=document.getElementById('landing');return !!l&&l.style.display!=='none';};
 let gate27='';
+/* thanh trên cùng của điện thoại cùng màu với mép trên của màn đang mở */
+function bar27(){
+  const m=$27('meta[name="theme-color"]');if(!m)return;let v='#121A4B';
+  if(ldOn27||$27('#gateRoot .gate.board27')){if($27('.ld.r3d,.gate.r3d'))v=!ldOn27||Show27.cur<1?'#2A3972':Show27.cur<STOP27.length-1?'#10163E':'#BAC6F3';}
+  else{const c=cvs27(1,1).getContext('2d'),s=getComputedStyle(document.body);[['--bg',1],['--amb2',.6]].forEach(q=>{c.globalAlpha=q[1];c.fillStyle=s.getPropertyValue(q[0]).trim();c.fillRect(0,0,1,1);});const p=c.getImageData(0,0,1,1).data;v='rgb('+p[0]+','+p[1]+','+p[2]+')';}
+  if(m.content!==v)m.content=v;
+}
 function stage27(){
-  if(!Room27.S.ok)return; const g=$27('#gateRoot .gate');
+  bar27(); if(!Room27.S.ok)return; const g=$27('#gateRoot .gate');
   if(landOn27()){landing27(true);return;} if(ldOn27)landing27(false);
   /* lúc chờ mở sổ thì giữ căn phòng sáng; còn lại đứng trước tấm bảng như trang chào mừng */
-  if(g&&gate27==='loading'){if(Room27.S.stg)Show27.stop();Room27.mount(g,'room',{tall:true});return;} if(g){Show27.gate(g);return;} if(Room27.S.stg)Show27.stop(); placeRoom27(cur);
+  if(g&&gate27==='loading'){if(Room27.S.stg)Show27.stop();Room27.mount(g,'room',{tall:true});return;} clearTimeout(Show27.wt);
+  if(g){if(Room27.S.stg||Show27.ready())Show27.gate(g);else Show27.wt=setTimeout(stage27,80);return;} if(Room27.S.stg)Show27.stop(); placeRoom27(cur);
 }
 function pickRoom27(k){ if($27('#gateRoot .gate'))return; if(gift27(k)){setTimeout(nlOpenCard,420);return;}
   if(k==='lamp'){toggleDark();return;} if(k==='cat'){purr27=performance.now();Room27.act('purr',true);setTimeout(()=>Room27.wake(),2700);return;} if(k==='popper'){pop27(true);return;} if(k==='tree'||k==='flower'){Room27.act(k,true);return;} if(k==='clock')return;
@@ -585,7 +593,7 @@ function show27(){
 function party27(){const h=new Date().getHours();return FEST27&&FEST27.fw&&(h>=18||h<5)?.75:0;}
 
 /* ---------- 11. NỐI VÀO APP ---------- */
-if(UI27)(function(){
+(function(){
   /* phiếu học phí mới: xem trong app, in ra, và trang phụ huynh mở từ liên kết */
   const st27=document.createElement('style'); st27.textContent=SLIP27; document.head.appendChild(st27);
   printSlips=function(inner){
@@ -593,7 +601,7 @@ if(UI27)(function(){
     w.document.write('<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..800,0..100&display=swap" rel="stylesheet"><title>Phiếu học phí – '+H(DB.settings.name||'TEdu')+'</title><style>body{background:#DCE5FF;margin:0;padding:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:10mm}@media print{body{background:#fff;padding:0}}'+SLIP_CSS+SLIP27+'.slip-stamp{animation:none!important;opacity:.94;transform:rotate(-11deg)}</style></head><body>'+inner+'<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print();},350);});};<\/script></body></html>');
     w.document.close();
   };
-  if(/^#pslip=/.test(location.hash||'')){const o=document.getElementById('land27');if(o)o.remove();return;}
+  if(/^#pslip=/.test(location.hash||'')){document.getElementById('landing').remove();return;}
   const _render=render,_renderDash=renderDash,_open=openModal,_close=closeModal,_conf=openConfirm2,_closeC=closeConfirm2,_dark=applyDark,_tr=translateDOM,_set=setAttStatus,_all=attAll,_enter=enterApp,_ai=aiRepaint,_ccb=classCardToggle;
   renderDash=renderDash27; scoreChartSVG=scoreChart27; openProfile=profile27; classDetail=classDetail27;
   const _slip=openPaymentSlip,_note=payNoteInput;
@@ -634,7 +642,7 @@ if(UI27)(function(){
     if(e.key==='Tab'){const m=$27('#confirm2 .confirm-box')||$27('#modalRoot .modal');if(!m)return;const f=$$27('a[href],button,input,select,textarea,[tabindex]',m).filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(!m.contains(document.activeElement)){e.preventDefault();a.focus();}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
   });
   translateDOM=function(r){_tr(r);aria27(r);relabel27();}; const _lang=setLang; setLang=function(l){_lang(l);koFont27();roomSync27();if(ldOn27){Show27.drawn='';Room27.wake();}};
-  applyDark=function(on,a){_dark(on,a);const mt=$27('meta[name="theme-color"]');if(mt)mt.setAttribute('content',on?'#0C0E13':'#F1F3F7');room27();};
+  applyDark=function(on,a){_dark(on,a);room27();};
   toggleDark=function(){const on=!document.body.classList.contains('dark');try{localStorage.setItem('tedu_dark',on?'1':'0');}catch(e){} const f=()=>applyDark(on,false);
     if(document.startViewTransition&&!RM27()){const h=document.documentElement;h.classList.add('dk27');h.style.setProperty('--dx',(ptr27.x||innerWidth/2)+'px');h.style.setProperty('--dyy',(ptr27.y||innerHeight/2)+'px');document.startViewTransition(f).finished.catch(()=>{}).then(()=>h.classList.remove('dk27'));}else f();
     toast(on?'Đã bật chế độ tối':'Đã về chế độ sáng');};
@@ -646,10 +654,10 @@ if(UI27)(function(){
   applyHolidayTheme=function(d){const q=activeHoliday(d);fest27(q?q.key:'',d);return q?q.key:null;};
   holPreview=function(k){HOL_PREVIEW=k||'';holClear();if(!k)applyFestive();else fest27(k,HOL_PREVIEW_DATE||'');if(cur==='dash')rerender();const e=document.getElementById('admThemeNow');if(e)e.textContent=k?'Đang xem: '+(HOL_NAMES[k]||k):'';};
   /* trang giới thiệu mới nhận luôn tên của trang cũ, nên mọi chỗ gọi tới nó vẫn chạy như trước */
-  const oldL=document.getElementById('landing'), newL=document.getElementById('land27'); if(oldL&&newL){const d=oldL.style.display;oldL.remove();newL.id='landing';newL.style.display=d||'block';}
+  const newL=document.getElementById('landing');
   $$27('.ld .lang-btn').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   new MutationObserver(()=>{const v=newL.style.display!=='none';document.body.classList.toggle('at-land',v);if(v!==ldOn27){landing27(v);stage27();}}).observe(newL,{attributes:true,attributeFilter:['style']});
-  ldOn27=newL.style.display!=='none'; document.body.classList.toggle('at-land',ldOn27);
+  ldOn27=newL.style.display!=='none'; document.body.classList.toggle('at-land',ldOn27); bar27();
   addEventListener('scroll',()=>{if(ldOn27){Show27.scroll();Room27.wake();}},{passive:true}); addEventListener('resize',()=>{if(ldOn27){Show27.scroll();Room27.wake();}}); $$27('.ld-nav button').forEach(b=>b.addEventListener('click',()=>Show27.go(+b.dataset.go)));
   const _gate=showGate; showGate=function(k,x){_gate(k,x);gate27=k||'';const g=$27('#gateRoot .gate');if(g&&k!=='loading')g.classList.add('board27');stage27();};
   {const g=$27('#gateRoot .gate');if(g&&!/gate-spin|Đang/.test(g.textContent+g.innerHTML))g.classList.add('board27');else if(g)gate27='loading';}

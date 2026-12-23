@@ -3,5 +3,5 @@
 const q=new URLSearchParams(location.search),o=document.getElementById('o');(q.get('list')||'dash,fees,att,tkb').split('|').forEach(z=>{const [s,js]=z.split('::'),f=document.createElement('iframe');f.style.cssText='border:0;flex:none;width:'+(q.get('w')||390)+'px;height:'+(q.get('h')||844)+'px';document.body.appendChild(f);
 f.onload=()=>{const W=f.contentWindow,d=W.document;W.addEventListener('error',e=>o.textContent+='ERR '+e.message+' @'+e.lineno+'\n');const st=d.createElement('style');st.textContent='#holBar{display:none!important}';d.head.appendChild(st);
 const go=()=>{if(!W.eval('Room27.S.ok')){setTimeout(go,200);return;}W.eval("LANG='"+(q.get('l')||'vi')+"';if(ldOn27||!DEMO)enterDemo();nav('"+s+"');translateDOM(document.body);"+(q.get('dark')?'applyDark(true,false);':''));if(js)setTimeout(()=>{try{W.eval(js)}catch(e){o.textContent+=e.message+'\n'}},900);};setTimeout(go,600);};
-f.src='../../TEdu-27.html?ui=2027&preview='+(q.get('t')||'newyear');});
+f.src='../../TEdu-27.html?preview='+(q.get('t')||'newyear');});
 </script></body>
