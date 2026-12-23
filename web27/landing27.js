@@ -178,7 +178,7 @@ const Show27={
   T:{},once:{},leaf:-1,kind:'hero',cur:-1,i:0,e:0,tall:false,in:-1,w0:0,wt:0,fv:0,dirty:true,out:0,busy:0,lp:0,drawn:'',
   L(){return document.getElementById('landing');},
   /* phòng 3D, đồ trang trí của dịp lễ và phông phấn đã vào chỗ chưa; mạng quá chậm thì chờ tối đa 3,5 giây */
-  ready(){const t=performance.now();if(!this.w0)this.w0=t;return t-this.w0>3500||((!FEST27||!FEST27.pack||!!Room27.S.fest)&&fontOk27());},
+  ready(){const t=performance.now();if(!this.w0)this.w0=t;return t-this.w0>3500||(festIn27()&&fontOk27());},
   top(s){return s.getBoundingClientRect().top+scrollY;},
   /* từ vị trí cuộn suy ra đang ở giữa chặng nào */
   scroll(){
@@ -208,11 +208,11 @@ const Show27={
     /* mở màn: chỉ có dây đèn; đèn bàn chớp hai nhịp rồi sáng; đèn rọi bật; máy quay tiến vào; phấn bắt đầu viết */
     let dolly=0,lamp=.72,open=1;if(this.in>=0){this.in+=dt;const t=this.in;dolly=Math.pow(1-Math.min(1,t/3.1),3);lamp=t<.40?0:t<.47?.6:t<.56?.08:.72;open=t<1.0?0:1;busy=true;if(t>1.55)this.T.board+=dt;if(t>.45)L.classList.add('lit');if(t>5||scrollY>innerHeight*.4){this.in=-1;this.T.board=99;this.drawn='';L.classList.add('lit');}}
     S.tour={t:fa.t.map((v,k)=>m(v,fb.t[k])),d:m(fa.d,fb.d)*(1+dolly*.34)+Math.sin(Math.PI*e)*.95,yaw:m(fa.yaw,fb.yaw)+px*.075-dolly*.16,el:m(fa.el,fb.el)-py*.04+dolly*.05,f:fa.f};S.camK=dolly>0?14:6;
-    /* cuối trang: đêm tua nhanh thành sáng, mọi ngọn đèn tắt */
-    const g=STOP27[this.cur],day=sst27(N-1.70,N-1,this.i+e),D=Math.hypot(g.to[0]-g.from[0],g.to[1]-g.from[1],g.to[2]-g.from[2]);
-    S.hour=mix27(20.6,31.6,day);if(S.hour>=24)S.hour-=24;Room27.mood({dark:1-day,lamp:lamp*(1-day)});S.dim=mix27(m(A.dim,B.dim),0,day)*(1-this.out);
+    /* cuối trang: đêm tua nhanh thành sáng, mọi ngọn đèn tắt. Dịp có giờ riêng (Noel) thì vẫn là đêm, cả phòng lên đèn và nến */
+    const mo=FEST27&&FEST27.mood,g=STOP27[this.cur],day=sst27(N-1.70,N-1,this.i+e),D=Math.hypot(g.to[0]-g.from[0],g.to[1]-g.from[1],g.to[2]-g.from[2]);
+    S.hour=mo?mo.hour:mix27(20.6,31.6,day);if(S.hour>=24)S.hour-=24;Room27.mood(mo?{dark:mix27(1,mo.dark,day),lamp:mix27(lamp,1,day)}:{dark:1-day,lamp:lamp*(1-day)});S.dim=mix27(m(A.dim,B.dim),0,day)*(1-this.out);
     S.spotG={at:g.to,from:g.from,ang:Math.atan(g.r/D),k:g.pw*open*(1-day)*(1-this.out),col:[1,.925,.78]};S.spotK=5.2;S.beamK=1+Math.sin(Math.PI*e)*.7;
-    if(this.out>0){this.out=Math.min(1,this.out+dt/.34);Room27.mood({dark:1-this.out,lamp:0});busy=true;}
+    if(this.out>0){this.out=Math.min(1,this.out+dt/.34);Room27.mood(mo?{dark:mix27(1,mo.dark,this.out),lamp:1}:{dark:1-this.out,lamp:0});busy=true;}
     if(this.settle){const w=this.settle;this.settle='';try{SCENE27[w](S,F,S.meta.decal);}catch(x){}}if(S.parts.popper)S.parts.popper.show=false;
     /* tiết mục của món đang được rọi */
     const k=g.k;if(this.in<0&&(this.T[k]||0)<90)this.T[k]=st?99:(this.T[k]||0)+dt;
@@ -235,7 +235,7 @@ const Show27={
     /* màn dọc: tấm bảng nằm giữa khoảng trống phía trên khối nút bấm */
     const F=Room27.F,q=STOP27[0],now=performance.now(),k=S.W+'x'+S.H+LANG;if(S.W>=S.H*.95)this.gg=null;else if(this.gk!==k||now-this.gt>500){const y=$27('.gate-card',g).getBoundingClientRect().top/S.H;this.gk=k;this.gt=now;this.gg=[.025,y-.03];g.style.setProperty('--gc',((1-y)*100+1.5).toFixed(1)+'%');}
     const f=this.frame(q),px=S.ptr.in?S.ptr.x-.5:0,py=S.ptr.in?S.ptr.y-.5:0,D=Math.hypot(q.to[0]-q.from[0],q.to[1]-q.from[1],q.to[2]-q.from[2]);if(this.out>0)this.out=Math.min(1,this.out+dt/.34);
-    S.tour=Object.assign(f,{yaw:f.yaw+px*.075,el:f.el-py*.04});S.camK=5;S.hour=20.6;Room27.mood({dark:1-this.out,lamp:.72*(1-this.out)});S.dim=q.dim*(1-this.out);S.spotG={at:q.to,from:q.from,ang:Math.atan(q.r/D),k:q.pw*(1-this.out),col:[1,.925,.78]};S.beamK=1;
+    S.tour=Object.assign(f,{yaw:f.yaw+px*.075,el:f.el-py*.04});S.camK=5;{const mo=FEST27&&FEST27.mood;S.hour=mo?mo.hour:20.6;Room27.mood(mo?{dark:mix27(1,mo.dark,this.out),lamp:mix27(.72,1,this.out)}:{dark:1-this.out,lamp:.72*(1-this.out)});}S.dim=q.dim*(1-this.out);S.spotG={at:q.to,from:q.from,ang:Math.atan(q.r/D),k:q.pw*(1-this.out),col:[1,.925,.78]};S.beamK=1;
     let run=false;if(this.T.board<90||this.fv!==fontV27){this.fv=fontV27;if(this.T.board<90)this.T.board+=dt;run=Chalk27.draw(S,F,S.meta.decal,'gate',this.T.board).run;if(!run)this.T.board=99;}
     const c=$27('.gate-card',g);if(c&&S.VP&&!this.tall){const a=F.project([-.62,2.13,.06]),w=(F.project([.55,2.1,.06])[0]-F.project([-1.79,2.1,.06])[0])*S.W;c.style.width=Math.round(w)+'px';c.style.transform='translate('+(a[0]*S.W).toFixed(1)+'px,'+(a[1]*S.H).toFixed(1)+'px) translate(-50%,-50%)';}else if(c)c.style.width='';
     return run||this.out>0;

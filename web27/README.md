@@ -59,11 +59,22 @@ blender -b -P bake.py -- fest newyear $B 1024 288
 python3 pack.py $B ../../assets27 base icons newyear
 ```
 
-Chỉ thêm một ngày lễ thì khỏi nướng lại phòng: chép `room/base/base.blend` và `room/base/state.json` vào `$B` rồi chạy thẳng bước `fest`. Hai tệp này phải đi cùng bộ `assets27/base-*` đang dùng, nướng lại phòng gốc thì nhớ chép bản mới vào `room/base/`.
+Căn phòng Noel là một căn riêng (tường đỏ, lò sưởi thay tủ thấp, mèo dời chỗ, luôn ở buổi tối), nướng nguyên căn chứ không dựa vào phòng gốc:
 
-Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn, `flash` pháo hoa. Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
+```bash
+MARGIN=4 blender -b -P bake.py -- room noel $B 3072 192      # khoảng 12 phút
+MARGIN=4 blender -b -P bake.py -- re lamp,flash $B 3072 192 noel   # chỉ nướng lại vài lớp
+python3 pack.py $B ../../assets27 noel
+blender -b -P ui.py -- $B frame-noel noel                    # khung menu và dây thông đầu trang
+```
+
+Chỉ thêm một ngày lễ vào phòng gốc thì khỏi nướng lại phòng: chép `room/base/base.blend` và `room/base/state.json` vào `$B` rồi chạy thẳng bước `fest`. Hai tệp này phải đi cùng bộ `assets27/base-*` đang dùng, nướng lại phòng gốc thì nhớ chép bản mới vào `room/base/`.
+
+Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn (ở phòng Noel có cả nến và đèn cây), `flash` pháo hoa (ở phòng Noel là lửa lò sưởi, web cho bập bùng). Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
 
 ## Thêm một ngày lễ
+
+Có hai mức. **Thêm đồ**: giữ phòng gốc, nướng thêm một gói đồ trang trí (như `newyear`), làm theo các bước dưới. **Đổi cả phòng**: khai báo thêm `room=True` và `skin=dict(...)` trong `FEST` để sơn lại tường, đổi gỗ, rèm, thảm, thay hoặc dời món đồ, thêm nguồn sáng (xem `SKIN_NOEL`), rồi nướng bằng lệnh `room`; trong `FESTS27` dùng `room:'<tên>'` thay cho `pack`, thêm `mood` nếu phòng có giờ riêng, và một khối màu `html[data-fest=<tên>]` trong `ui27.css` để nền trang, menu, thẻ, sân khấu chào mừng đổi theo.
 
 1. Tìm ý và nghĩ chuyển động trước: món nào, đặt ở đâu trong phòng, rê vào thì cử động ra sao.
 2. `room.py`: viết `fest_<tên>()` rồi khai báo trong `FEST`. Xem `fest_noel` làm mẫu, dùng lại các hàm `box cyl ball lathe tube ext melt paint grp piv decal`, cùng `fir bow star gift glow` cho dây lá, nơ, sao, hộp quà, bóng đèn.

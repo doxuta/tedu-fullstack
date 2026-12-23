@@ -47,9 +47,9 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 
 Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng thành từng lớp rồi trộn lại bằng một máy vẽ WebGL2 tự viết, không dùng thư viện. Đèn rọi có bóng đổ thật. Máy yếu thì tự hạ độ nét, máy không có WebGL2 thì app vẫn chạy đủ, chỉ không có phòng 3D. Cách dựng lại và cách thêm một ngày lễ nằm ở [web27/README.md](web27/README.md).
 
-![Phòng dạy học mùa Noel: cây thông bên cửa sổ tuyết, mèo đội mũ, xe trượt bay ngang mặt trăng](docs/screenshots/2027-noel.jpg)
+![Phòng dạy học đêm Noel: tường đỏ, rèm kẻ ô, lò sưởi cháy bập bùng, nến quanh phòng, cây thông bên cửa sổ tuyết](docs/screenshots/2027-noel.jpg)
 
-Căn phòng thay đồ theo mùa: Noel 2026 có cây thông bên cửa sổ tuyết, vòng nguyệt quế ôm quanh đồng hồ và xe trượt của ông già Noel bay ngang trời; từ 27/12 tới Năm mới có bóng bay số, đếm ngược và pháo hoa. Xem trước một dịp bằng `?preview=noel` hay `?preview=newyear`, thêm `&chao` để đứng ở trang chào mừng.
+Căn phòng thay áo theo mùa. Noel là một đêm đông ấm: tường đỏ, rèm kẻ ô, nến khắp phòng (rê vào thì ngọn lửa ngả theo, bấm là tắt rồi tự cháy lại), lò sưởi bùng lên khi thêm củi, chú mèo nằm sưởi bên lò, tuyết rơi ngoài cửa sổ. Cả app khoác nhung đỏ cùng căn phòng. Từ 27/12 tới Năm mới có bóng bay số, đếm ngược và pháo hoa. Xem trước một dịp bằng `?preview=noel` hay `?preview=newyear`, thêm `&chao` để đứng ở trang chào mừng.
 
 ---
 

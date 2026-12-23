@@ -17,7 +17,7 @@ def put(name, body, before='', after=''):
 # số hiệu của bộ đồ vật, gắn vào địa chỉ tải để trình duyệt không dùng nhầm bản cũ
 ver = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(os.path.join(H, '..', 'assets27', '*'))))).hexdigest()[:8]
 slip = re.sub(r'/\*.*?\*/', '', rd('slip27.css').replace('@@piggy', uri('piggy.webp')), flags=re.S).replace('\n', '')
-put('head', '<style>\n'+rd('ui27.css').replace('@@board', uri('board.webp'))+'</style>\n'+rd('dau27.html'), before='</head>\n<body>')
+put('head', '<style>\n'+re.sub('@@(board|frame-\\w+)', lambda m: uri(m.group(1)+'.webp'), rd('ui27.css'))+'</style>\n'+rd('dau27.html'), before='</head>\n<body>')
 put('cho', rd('cho27.html'), after='</head>\n<body>\n')
 put('land', rd('landing27.html'), before='<!-- ============ APP ============ -->')
 put('js', rd('room27.js').replace('@@ver', ver)+rd('i18n27.js')+'const SLIP27='+json.dumps(slip, ensure_ascii=False)+';\n'+rd('landing27.js')+rd('ui27.js'), before='(function init(){\n  if(handleParentLink())return;')

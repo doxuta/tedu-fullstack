@@ -42,6 +42,11 @@ WALL, WALL2, TRIM = '#C5D1FC', '#7D99F1', '#FFFFFF'
 OAK, OAK2, OAK3 = '#EDBE8B', '#D99E68', '#F6D8B4'
 CORAL, SUN, PINK, MINT, TEAL, BLUE, LILAC = '#FF7A5C', '#FFC531', '#FF9FB6', '#8FE0BE', '#18B3AB', '#4A86FF', '#A48BFF'
 LEAF, LEAF2, BOARD, INK, PAPER = '#46B277', '#2E9462', '#1F6A54', '#2A2F45', '#FFFDF8'
+# Mỗi dịp lễ có thể khoác cho phòng một bộ áo riêng: tường, gỗ, rèm, thảm, đồ nào đứng đâu (xem SKIN_NOEL).
+# Không khai báo thì mọi thứ giữ màu thường ngày.
+SKIN = {}; _BASE = {k: globals()[k] for k in ('WALL', 'WALL2', 'TRIM', 'OAK', 'OAK2', 'OAK3', 'CORAL', 'MINT')}
+def K(k, v=None): return SKIN.get(k, v)
+def wear(sk): SKIN.clear(); SKIN.update(sk or {}); globals().update(_BASE); globals().update({k: v for k, v in SKIN.items() if k in _BASE})
 
 # ------------------------------------------------------------------ khối cơ bản
 def fin(bm, m, loc=(0, 0, 0), rot=(0, 0, 0), smooth=True):
@@ -173,6 +178,26 @@ def melt(parts, m, voxel=.012, smooth=12, keep=.42):
     for p in m2.polygons: p.use_smooth = True
     q = bpy.data.objects.new('p', m2); C.collection.objects.link(q); return q
 # ------------------------------------------------------------------ căn phòng
+def panel(us, vs, cell, at, cols):
+    """một mảng tường chia ô: us, vs là các vạch chia, cell(i, j) cho chỉ số màu (None là chừa trống), at(u, v) cho toạ độ. Lưới liền nên ánh sáng không đứt ở chỗ đổi màu"""
+    bm = bmesh.new(); g = [[bm.verts.new(at(u, v)) for v in vs] for u in us]
+    for i in range(len(us)-1):
+        for j in range(len(vs)-1):
+            k = cell(i, j)
+            if k is not None: f = bm.faces.new((g[i][j], g[i+1][j], g[i+1][j+1], g[i][j+1])); f.material_index = k
+    for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
+    me = bpy.data.meshes.new('p'); bm.to_mesh(me); bm.free(); [me.materials.append(M(c)) for c in cols]; o = bpy.data.objects.new('p', me); C.collection.objects.link(o); return o
+def bands(a, b, pat, must=()):
+    """vạch chia theo hoạ tiết lặp [(màu, bề rộng), ...]; must là các vạch bắt buộc phải có. Trả về vạch và màu của từng dải"""
+    x, i, L = a, 0, [(a, 0)]
+    while x < b-1e-6: x += pat[i % len(pat)][1]; i += 1; L.append((min(x, b), i % len(pat)))
+    us = sorted({round(q, 5) for q, _ in L} | {round(m, 5) for m in must}); col = []
+    for u, v in zip(us, us[1:]):
+        m = (u+v)/2; k = 0
+        for (q, c), (q2, _) in zip(L, L[1:]):
+            if q-1e-6 <= m <= q2+1e-6: k = c; break
+        col.append(k)
+    return us, col
 PIVOT = {}                          # tên mảnh -> khớp xoay (toạ độ phòng), mặc định là tâm đáy
 def piv(name, *co): PIVOT[name] = [round(co[0], 4), round(co[2], 4), round(-co[1], 4)]
 WX, WZ, WW, WH = -3.12, 1.12, 1.62, 1.66      # cửa sổ: tâm x, đáy z, rộng, cao
@@ -186,8 +211,12 @@ def shell():
         else: bm.faces.new([bm.verts.new((x, 0, z)) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))])
         o = fin(bm, m, smooth=False)
         return o
-    P = [wall(1.02, HT, WALL, (WX-WW/2, WX+WW/2, WZ, WZ+WH)), wall(0, 1.02, WALL2)]
-    for sx in (-1, 1):
+    if K('paper'):                  # tường dán giấy sọc, nửa dưới ốp gỗ có rãnh
+        pw, pb = K('paper'), K('bead'); a, b, c, d = WX-WW/2, WX+WW/2, WZ, WZ+WH; vs = [1.02, c, d, HT]; P = []; back = lambda x, z: (x, 0, z)
+        us, col = bands(-W/2, W/2, pw, (a, b)); P.append(panel(us, vs, lambda i, j: None if j == 1 and us[i] > a-1e-4 and us[i+1] < b+1e-4 else col[i], back, [q[0] for q in pw])); u2, c2 = bands(-W/2, W/2, pb); P.append(panel(u2, [0, 1.02], lambda i, j: c2[i], back, [q[0] for q in pb]))
+        for side in (lambda u, z: (-W/2, u-D, z), lambda u, z: (W/2, -u, z)): u3, c3 = bands(0, D, pw); P.append(panel(u3, vs, lambda i, j: c3[i], side, [q[0] for q in pw])); u4, c4 = bands(0, D, pb); P.append(panel(u4, [0, 1.02], lambda i, j: c4[i], side, [q[0] for q in pb]))
+    else: P = [wall(1.02, HT, WALL, (WX-WW/2, WX+WW/2, WZ, WZ+WH)), wall(0, 1.02, WALL2)]
+    for sx in (() if K('paper') else (-1, 1)):
         for z0, z1, m in ((0, 1.02, WALL2), (1.02, HT, WALL)):
             bm = bmesh.new(); bm.faces.new([bm.verts.new((sx*W/2, y, z)) for y, z in ((0, z0), (-D, z0), (-D, z1), (0, z1))]); P.append(fin(bm, m, smooth=False))
     P += [box(W, .035, .05, (0, -.0175, 1.0), TRIM, .012), box(W, .05, .13, (0, -.025, 0), TRIM, .015)]
@@ -197,7 +226,7 @@ def shell():
     P += [box(WW+.06, .3, .03, (WX, .15, WZ+WH), TRIM, 0), box(WW+.06, .3, .03, (WX, .15, WZ-.03), TRIM, 0)]
     grp('shell', P, wn=False)
     # sàn gỗ: từng thanh một, so le
-    random.seed(7); P = [box(W, D, .02, (0, -D/2, -.0275), '#D9A873', 0)]; n = 11; dy = D/n; tone = ['#F3CFA6', '#EFC799', '#F5D5B0', '#EDC394', '#F1CBA0']
+    random.seed(7); P = [box(W, D, .02, (0, -D/2, -.0275), K('floor0', '#D9A873'), 0)]; n = 11; dy = D/n; tone = K('floor', ['#F3CFA6', '#EFC799', '#F5D5B0', '#EDC394', '#F1CBA0'])
     for i in range(n):
         x = -W/2 - random.random()*1.6
         while x < W/2:
@@ -205,6 +234,7 @@ def shell():
             if b-a > .02: P.append(box(b-a-.005, dy-.005, .03, ((a+b)/2, -dy*(i+.5), -.03), random.choice(tone), .004, 1))
             x += L
     grp('floor', P)
+    if K('rug'): K('rug')(); return
     P = [cyl(1, .03, (0, 0, 0), '#FFF6EE', b=.012, seg=72), cyl(.9, .034, (0, 0, 0), '#FFC9BC', b=.006, seg=72), cyl(.8, .038, (0, 0, 0), '#FFF6EE', b=.006, seg=72)]
     for p in P: p.scale = (1.72, .92, 1)
     grp('rug', P, (-.35, -1.72, 0))
@@ -221,21 +251,36 @@ def window():
             g.append([bm.verts.new((sx*(w*pinch*(i/n)-.05), -.045*math.cos(i/n*math.pi*11)*(.55+.45*t)*pinch-.03, z)) for i in range(n+1)])
         for a, b in zip(g, g[1:]):
             for i in range(n): bm.faces.new((a[i], a[i+1], b[i+1], b[i]))
-        o = fin(bm, '#FFF3F0'); 
-        z = -.60*2.18; tie = box(.30, .1, .05, (sx*.10, -.035, z-.03), CORAL, .02)
+        o = fin(bm, K('curtain', '#FFF3F0')) if not K('plaid') else None
+        if o is None:                                    # vải kẻ ô: mỗi ô vải là một màu, sọc dọc trộn với sọc ngang như dệt thật
+            bm.free(); bm = bmesh.new(); pl = K('plaid'); tile, hue = pl['tile'], pl['hue']; rows = [0.0]; per = pl['per']; cols = []
+            while rows[-1] < 1-1e-6: rows += [min(1.0, rows[-1]+q[1]*per) for q in [tile[(len(rows)-1) % len(tile)]]]
+            n = 4*sum(q[2] for q in tile); mats = {}; seq = [k for _ in range(4) for k, q in enumerate(tile) for _ in range(q[2])]; g = []
+            for t in rows:
+                z = -t*2.18; pinch = 1-.52*math.exp(-((t-.60)/.20)**2); g.append([bm.verts.new((sx*(w*pinch*(i/n)-.05), -.045*math.cos(i/n*math.pi*11)*(.55+.45*t)*pinch-.03, z)) for i in range(n+1)])
+            for j in range(len(rows)-1):
+                for i in range(n):
+                    a_, b_ = lin(hue[tile[seq[i]][0]]), lin(hue[tile[j % len(tile)][0]]); c_ = tuple(((x+y)/2) for x, y in zip(a_, b_))[:3]; hx = '#'+''.join('%02X' % round(255*(x*12.92 if x <= .0031308 else 1.055*x**(1/2.4)-.055)) for x in c_)
+                    if hx not in mats: mats[hx] = len(mats); cols.append(hx)
+                    f = bm.faces.new((g[j][i], g[j][i+1], g[j+1][i+1], g[j+1][i])); f.material_index = mats[hx]
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); me = bpy.data.meshes.new('p'); bm.to_mesh(me); bm.free(); [me.materials.append(M(c_, .85)) for c_ in cols]
+            for p in me.polygons: p.use_smooth = True
+            o = bpy.data.objects.new('p', me); C.collection.objects.link(o)
+        z = -.60*2.18; tie = box(.30, .1, .05, (sx*.10, -.035, z-.03), K('tie', CORAL), .02)
         return [o, tie]
     x = WW/2+.30
     grp('curtainL', cur(1), (WX-x, -.265, WZ+WH+.30), wn=False); grp('curtainR', cur(-1), (WX+x, -.265, WZ+WH+.30), wn=False)
     grp('rod', [tube([(-1.24, 0, 0), (1.24, 0, 0)], .02, OAK2), ball(.045, .045, .045, (-1.26, 0, 0), OAK2), ball(.045, .045, .045, (1.26, 0, 0), OAK2)] + [box(.03, .26, .03, (sx*1.12, .13, -.015), OAK2, .008) for sx in (-1, 1)], (WX, -.265, WZ+WH+.31))
 def bench():
-    w, d, h = 1.96, .66, .52; P = [box(w, d, h-.06, (0, 0, .06), TRIM, .03), box(w-.1, d-.1, .07, (0, 0, 0), '#C9D2F0', .01)]
-    for i in (-1, 1): P += [box(w/2-.08, .03, h-.20, (i*(w/4-.005), -d/2, .14), '#F3F5FF', .02), ball(.022, .022, .022, (i*.10, -d/2-.03, h*.62), SUN)]
-    P.append(box(w-.04, d-.03, .14, (0, 0, h), '#FFB9A8', .065, 5))
+    w, d, h = 1.96, .66, .52; P = [box(w, d, h-.06, (0, 0, .06), TRIM, .03), box(w-.1, d-.1, .07, (0, 0, 0), K('plinth', '#C9D2F0'), .01)]
+    for i in (-1, 1): P += [box(w/2-.08, .03, h-.20, (i*(w/4-.005), -d/2, .14), K('panel', '#F3F5FF'), .02), ball(.022, .022, .022, (i*.10, -d/2-.03, h*.62), SUN)]
+    P.append(box(w-.04, d-.03, .14, (0, 0, h), K('cushion', '#FFB9A8'), .065, 5))
     grp('bench', P, (WX, -.36, 0))
     grp('pillow', [box(.42, .16, .37, (0, 0, 0), '#FFD86B', .078, 6)], (WX-.66, -.345, h+.125), (R(-11), R(6), R(5)))
+CAT = (WX+.24, -.41, .655, -6)        # chỗ mèo nằm: x, y, z, góc xoay
 @fine(1.7)
 def cat():
-    O, WH_, DK = '#F9A552', '#FFF8EF', '#E27F2E'; L, A = Vector((WX+.24, -.41, .655)), (0, 0, R(-6)); MX = Matrix.Translation(L) @ Euler(A).to_matrix().to_4x4(); at = lambda x, y, z: tuple(MX @ Vector((x, y, z)))
+    O, WH_, DK = '#F9A552', '#FFF8EF', '#E27F2E'; (L, A) = (Vector(K('cat', CAT)[:3]), (0, 0, R(K('cat', CAT)[3]))); MX = Matrix.Translation(L) @ Euler(A).to_matrix().to_4x4(); at = lambda x, y, z: tuple(MX @ Vector((x, y, z)))
     def limb(pts, r0, r1): return [tube(pts, r0, O, taper=[1+(r1/r0-1)*i/(len(pts)-1) for i in range(len(pts))]), ball(r1*1.04, r1*1.04, r1*1.0, pts[-1], O), ball(r0, r0, r0, pts[0], O)]
     hx, hy, hz = -.262, -.135, .182
     # thân: lưng cong, hông đầy, ngực, hai tay gập dưới cằm, một bàn chân sau
@@ -293,7 +338,7 @@ def clock():
     grp('clock', P, (1.30, 0, 2.80))
 def calendar():
     # lịch bloc: tấm bìa đỏ, xấp giấy dày, ghim treo
-    P = [box(.60, .022, .88, (0, -.013, 0), '#F0503F', .022), box(.50, .07, .60, (0, -.055, .05), PAPER, .012), box(.50, .078, .075, (0, -.057, .625), '#D43C2E', .016)]
+    c1, c2 = K('cal', ('#F0503F', '#D43C2E')); P = [box(.60, .022, .88, (0, -.013, 0), c1, .022), box(.50, .07, .60, (0, -.055, .05), PAPER, .012), box(.50, .078, .075, (0, -.057, .625), c2, .016)]
     P += [box(.30, .012, .10, (0, -.026, .735), SUN, .012), tube([(-.10, -.005, .87), (0, -.005, .99), (.10, -.005, .87)], .007, '#FFFFFF'), ball(.02, .02, .02, (0, -.012, .965), SUN)]
     for i in range(1, 7): P.append(box(.502, .002, .60, (0, -.088+i*.0095, .049), '#E6E1D6', 0))
     grp('calendar', P, (1.30, 0, 1.46))
@@ -305,10 +350,17 @@ def cork():
 def desk():
     w, d, h = 2.96, 1.02, .98; P = [box(w, d, .075, (0, 0, h-.075), OAK, .03, 4)]
     P += [box(.62, d-.12, h-.13, (w/2-.40, .01, .055), TRIM, .03)]
-    for i in range(3): P += [box(.56, .03, .235, (w/2-.40, -d/2+.065, .10+i*.262), '#EEF1FE', .02), box(.15, .025, .024, (w/2-.40, -d/2+.045, .205+i*.262), SUN, .01)]
+    for i in range(3): P += [box(.56, .03, .235, (w/2-.40, -d/2+.065, .10+i*.262), K('panel', '#EEF1FE'), .02), box(.15, .025, .024, (w/2-.40, -d/2+.045, .205+i*.262), SUN, .01)]
     for y in (-1, 1): P.append(cyl(.038, h-.07, (-w/2+.13, y*(d/2-.13), 0), OAK2, r2=.052, b=.01, seg=24))
     P.append(box(.04, d-.34, .08, (-w/2+.13, 0, h-.17), OAK2, .012))
     grp('desk', P, (-.62, -.68, 0)); return h
+def tea_(X, Y, z):
+    P = [lathe([(0, 0), (.058, 0), (.064, .01), (.086, .205), (.088, .21), (0, .21)], m='#E9B98C'), lathe([(.090, .205), (.094, .215), (.090, .232), (.066, .275), (.02, .288), (0, .288)], m='#FFFFFF'), cyl(.0125, .20, (.012, 0, .24), CORAL, b=.002, seg=18, rot=(0, R(9), 0))]
+    P.append(lathe([(.0868, .188), (.0885, .2), (.0868, .206)], m='#FFF2DF'))
+    random.seed(3)
+    for i in range(20):
+        a = i*2.399; zz = .018+.052*((i*7) % 11)/11; rr = .058+(.086-.064)*(zz-.01)/.195+.0005; P.append(ball(.0145, .0145, .0145, (rr*math.cos(a), rr*math.sin(a), zz), '#5B3527', u=14, v=10))
+    grp('tea', P, (X+1.27, Y+.24, z))
 def on_desk(z):
     X, Y = -.62, -.68
     # đèn bàn
@@ -343,12 +395,9 @@ def on_desk(z):
     grp('paper', P, (X+.99, Y+.02, z+.001), (0, 0, R(-10)))
     # ly trà sữa
     QL[0] = 1.5
-    P = [lathe([(0, 0), (.058, 0), (.064, .01), (.086, .205), (.088, .21), (0, .21)], m='#E9B98C'), lathe([(.090, .205), (.094, .215), (.090, .232), (.066, .275), (.02, .288), (0, .288)], m='#FFFFFF'), cyl(.0125, .20, (.012, 0, .24), CORAL, b=.002, seg=18, rot=(0, R(9), 0))]
-    P.append(lathe([(.0868, .188), (.0885, .2), (.0868, .206)], m='#FFF2DF'))
-    random.seed(3)
-    for i in range(20):
-        a = i*2.399; zz = .018+.052*((i*7) % 11)/11; rr = .058+(.086-.064)*(zz-.01)/.195+.0005; P.append(ball(.0145, .0145, .0145, (rr*math.cos(a), rr*math.sin(a), zz), '#5B3527', u=14, v=10))
-    grp('tea', P, (X+1.27, Y+.24, z)); QL[0] = 1.0
+    if K('mug'): K('mug')(X+1.27, Y+.24, z)
+    else: tea_(X, Y, z)
+    QL[0] = 1.0
     # cốc bút
     P = [lathe([(0, 0), (.066, 0), (.074, .008), (.078, .155), (.070, .157), (.066, .02), (0, .02)], m=TEAL)]
     for i, (c, tx, ty, L) in enumerate(((CORAL, 9, -6, .25), (SUN, -10, 5, .27), (LILAC, 2, 12, .24), ('#FFFFFF', -4, -12, .22))):
@@ -371,7 +420,7 @@ def bits():
         return fin(bm, '#FFFDF8', (x, y, z), (random.random()*3, random.random()*3, 0), False)
     P += [crump(.062, -.05, .02, .28), crump(.058, .055, -.02, .30), crump(.055, .0, .06, .335)]; grp('basket', P, (-1.22, -.46, .001)); grp('paperball', [crump(.050, 0, 0, .046)], (-.93, -.78, .001))
     P = []
-    for q, (x, y, a) in enumerate(((-.02, 0, 8), (.17, -.045, -14))): P += T([box(.105, .27, .026, (0, 0, 0), '#FFFFFF', .012, 4), box(.098, .26, .010, (0, 0, .024), PINK, .004), tube([(-.052, -.035, .022), (-.040, -.055, .070), (.040, -.055, .070), (.052, -.035, .022)], .017, PINK), ball(.017, .013, .013, (0, -.060, .082), SUN)], (x, y, 0), (0, 0, R(a)))
+    for q, (x, y, a) in enumerate(((-.02, 0, 8), (.17, -.045, -14))): P += T([box(.105, .27, .026, (0, 0, 0), '#FFFFFF', .012, 4), box(.098, .26, .010, (0, 0, .024), K('slipper', PINK), .004), tube([(-.052, -.035, .022), (-.040, -.055, .070), (.040, -.055, .070), (.052, -.035, .022)], .017, K('slipper', PINK)), ball(.017, .013, .013, (0, -.060, .082), SUN)], (x, y, 0), (0, 0, R(a)))
     grp('slippers', P, (.17, -1.24, .0385))
     grp('switch', [box(.085, .012, .125, (0, -.006, 0), TRIM, .006), box(.038, .012, .058, (0, -.013, .034), '#EEF1FE', .006, rot=(R(-7), 0, 0))], (.93, 0, 1.30))
 def cabinet():
@@ -418,13 +467,13 @@ def fairy():
         a = x0+(x1-x0)*k/n; b = x0+(x1-x0)*(k+1)/n
         for i in range(12): t = i/12; pts.append((a+(b-a)*t, -.045, 3.40-.20*math.sin(math.pi*t)))
         P.append(ball(.018, .018, .018, (a, -.03, 3.41), SUN))
-    pts.append((x1, -.045, 3.40)); P.append(tube(pts, .0055, '#7C88B8', res=2)); Q = []
+    pts.append((x1, -.045, 3.40)); P.append(tube(pts, .0055, K('wire', '#7C88B8'), res=2)); Q = []
     for i in range(16):
         t = (i+.5)/16; f = t*n; u = f-int(f); x = x0+(x1-x0)*t; z = 3.40-.20*math.sin(math.pi*u)-.045; FAIRY.append((x, -.05, z))
-        P.append(cyl(.011, .026, (x, -.05, z+.018), '#7C88B8', b=.003, seg=12)); Q.append(ball(.026, .026, .031, (x, -.05, z), '#FFF4DA', u=16, v=12))
+        P.append(cyl(.011, .026, (x, -.05, z+.018), K('wire', '#7C88B8'), b=.003, seg=12)); Q.append(ball(.026, .026, .031, (x, -.05, z), '#FFF4DA', u=16, v=12))
     grp('wire', P); grp('bulbs', Q)
 def shelf():
-    x, w, d, h = SH['x'], SH['w'], SH['d'], SH['h']; t = .05; P = [box(w, .025, h-.06, (0, d/2-.0125, .04), '#F6DDBE', .004)]
+    x, w, d, h = SH['x'], SH['w'], SH['d'], SH['h']; t = .05; P = [box(w, .025, h-.06, (0, d/2-.0125, .04), K('shelfback', '#F6DDBE'), .004)]
     for s in (-1, 1): P.append(box(t, d, h, (s*(w/2-t/2), 0, 0), OAK, .016))
     SH['z'] = [.10, .66, 1.20, 1.76, h-t]
     for z in SH['z']: P.append(box(w-t, d-.01, t, (0, 0, z), OAK, .012))
@@ -435,7 +484,7 @@ def shelf():
         q = [box(ws[i], .29, zs[i], (0, 0, 0), '#FFFFFF', .011, 3)]; grp('book%d' % i, q, (bx+ws[i]/2, y-.015, z)); BOOK.append((bx+ws[i]/2, y-.015, z, ws[i], zs[i])); bx += ws[i]+.0045
     # bìa hồ sơ giáo án
     z = SH['z'][3]+t; bx = x-w/2+t+.03
-    for i, c in enumerate(('#5B8CFF', '#FF8A70', '#35C08B', '#FFC94A', '#A48BFF')):
+    for i, c in enumerate(K('binders', ('#5B8CFF', '#FF8A70', '#35C08B', '#FFC94A', '#A48BFF'))):
         P = [box(.115, .31, .40, (0, 0, 0), c, .016), box(.075, .004, .15, (0, -.156, .19), '#FFFFFF', .004), cyl(.021, .006, (0, -.153, .085), '#FFFFFF', b=.001, seg=80, rot=(R(90), 0, 0))]
         if i == 4: T(P, (.052, 0, .012), (0, R(-13), 0))
         for p in P: p.location.x += i*.1215
@@ -446,9 +495,9 @@ def shelf():
     for s in (-1, 1): P.append(tube([(s*.10, 0, .26), (s*.17, 0, .25), (s*.155, 0, .17), (s*.075, 0, .15)], .011, M('#FFC93C', .22, coat=.6)))
     grp('cup', P, (x+w/2-.22, y, z))
     # ngăn dưới: giỏ và hộp
-    z = SH['z'][1]+t; P = [box(.46, .33, .27, (-.25, 0, 0), '#BFD0FF', .04), box(.46, .335, .05, (-.25, 0, .235), '#9DB2F2', .016), box(.14, .012, .05, (-.25, -.168, .12), '#FFFFFF', .008), box(.42, .33, .20, (.26, 0, 0), '#FFD9CF', .03), box(.36, .28, .13, (.25, 0, .205), '#FFF1C7', .024), box(.12, .012, .045, (.26, -.168, .075), '#FFFFFF', .008)]
+    z = SH['z'][1]+t; q1, q2, q3, q4 = K('boxes', ('#BFD0FF', '#9DB2F2', '#FFD9CF', '#FFF1C7')); P = [box(.46, .33, .27, (-.25, 0, 0), q1, .04), box(.46, .335, .05, (-.25, 0, .235), q2, .016), box(.14, .012, .05, (-.25, -.168, .12), '#FFFFFF', .008), box(.42, .33, .20, (.26, 0, 0), q3, .03), box(.36, .28, .13, (.25, 0, .205), q4, .024), box(.12, .012, .045, (.26, -.168, .075), '#FFFFFF', .008)]
     grp('boxes', P, (x, y, z)); z = SH['z'][0]+t
-    P = [box(.94, .32, .10, (0, 0, 0), '#FF9FB6', .02), box(.86, .30, .075, (-.03, .01, .105), '#FFFFFF', .02), box(.90, .31, .09, (.01, 0, .185), '#8FE0BE', .02), box(.62, .27, .07, (-.10, .01, .28), '#FFE08A', .02)]
+    q1, q2, q3, q4 = K('bigbooks', ('#FF9FB6', '#FFFFFF', '#8FE0BE', '#FFE08A')); P = [box(.94, .32, .10, (0, 0, 0), q1, .02), box(.86, .30, .075, (-.03, .01, .105), q2, .02), box(.90, .31, .09, (.01, 0, .185), q3, .02), box(.62, .27, .07, (-.10, .01, .28), q4, .02)]
     grp('bigbooks', P, (x, y, z))
     globe(x-.27, y, h); cap(x+.25, y, h)
 def earth(c, tilt, lon0):
@@ -479,7 +528,7 @@ def globe(x, y, z):
     grp('globe', P, wn=False)
 @fine(1.7)
 def cap(x, y, z):
-    N, N2 = '#4757C8', '#3543A4'; P = [lathe([(0, 0), (.120, 0), (.131, .008), (.127, .098), (0, .098)], m=N2, seg=60), box(.41, .41, .022, (0, 0, .098), N, .008, 4, rot=(0, 0, R(45))), cyl(.0175, .010, (0, 0, .120), SUN, b=.004, seg=30)]
+    N, N2 = K('cap', ('#4757C8', '#3543A4')); P = [lathe([(0, 0), (.120, 0), (.131, .008), (.127, .098), (0, .098)], m=N2, seg=60), box(.41, .41, .022, (0, 0, .098), N, .008, 4, rot=(0, 0, R(45))), cyl(.0175, .010, (0, 0, .120), SUN, b=.004, seg=30)]
     P += [tube([(0, 0, .1285), (.055, -.052, .1255), (.110, -.106, .1250), (.143, -.139, .1250), (.1555, -.1515, .117), (.158, -.154, .070), (.157, -.153, .030)], .0048, SUN), cyl(.0145, .012, (.157, -.153, .018), SUN, b=.004, seg=20), cyl(.017, .050, (.157, -.153, -.030), '#FFB400', r2=.0125, b=.004, seg=20)]
     grp('cap', P, (x, y, z), (0, 0, R(-12)))
 # ------------------------------------------------------------------ đồ trang trí theo dịp lễ
@@ -511,43 +560,11 @@ def gift(w, h, c1, c2, bow=1):
         lp = tube([(q*w*(.25+.235*math.cos(k*math.pi/5)), 0, h+w*(.135+.125*math.sin(k*math.pi/5)+.035*math.cos(k*math.pi/5))) for k in range(10)], .030*w/.25, c2, cyclic=True, res=14); lp.scale = (1, 1.75, 1); lp.rotation_euler = (0, 0, R(q*9)); P.append(lp)
         P.append(tube([(q*.02*w, -.03*w, h+.05*w), (q*.17*w, -.15*w, h+.055*w), (q*.30*w, -.30*w, h+.018*w)], .024*w/.25, c2, taper=[.8, 1.1, 1.0]))
     P.append(ball(.092*w, .125*w, .092*w, (0, 0, h+.085*w), c2)); return P
-def fest_newyear():
-    GLOW.clear()
-    gold = M('#FFC02E', .18, coat=.8); D = []
-    for i, ch in enumerate('2027'): q = balloon_text(ch, .96, gold); q.location += Vector((-1.62+i*.62, (i % 2)*.03, 0)); q.rotation_euler.z = R((6, -5, 4, -6)[i]); grp('digit%d' % i, [q], (-.05, -1.31, .004), wn=False)
-    # dây cờ chữ phía trên bảng: chữ do web viết, đổi theo ngôn ngữ
-    P, n, x0, dx = [], 17, -1.90, .160; pal = [CORAL, SUN, '#35C08B', BLUE, PINK, LILAC]; pts = []
-    for i in range(n+2): x = x0+(i-1)*dx; pts.append((x, -.055, 3.415-.085*math.sin(math.pi*i/(n+1))))
-    P.append(tube(pts, .006, '#7C88B8', res=2))
-    for i in range(n):
-        x, _, z = pts[i+1]; w, h = .146, .205; a = R((i-(n-1)/2)*-.55)
-        P.append(ext([(-w/2, 0), (w/2, 0), (w/2, -h*.64), (0, -h), (-w/2, -h*.64)], .012, pal[i % 6], (x, -.070, z+.004), (0, a, 0), b=.004)); P.append(box(w*1.03, .017, .020, (x, -.064, z-.010), '#FFFFFF', .005, rot=(0, a, 0)))
-    grp('garland', P); decal('garland', n*dx, .30, (x0-dx/2, -.071, 3.13))
-    global GARLAND; GARLAND = [[round((pts[i+1][0]-(x0-dx/2))/(n*dx), 4), round((pts[i+1][2]-3.13)/.30, 4)] for i in range(n)]
-    # mũ tiệc cho mèo và heo
-    cm = Matrix.Translation((WX+.24, -.41, .655)) @ Euler((0, 0, R(-6))).to_matrix().to_4x4()
-    grp('hatcat', hat(.155, .058, CORAL, '#FFF1CE', tuple(cm @ Vector((-.262, -.118, .182+.098))), (R(6), R(-9), 0)), wn=False)
-    grp('hatpig', hat(.20, .076, BLUE, '#FFFFFF', (2.24-.095, -.35-.030, .85+.432), (R(4), R(-17), 0)), wn=False)
-    # bóng bay tròn buộc ở góc rèm
-    P = []
-    for i, (x, y, z, c, k) in enumerate(((-4.02, -.62, 2.55, CORAL, .20), (-3.72, -.74, 2.86, SUN, .19), (-4.10, -.80, 3.02, BLUE, .185), (-3.80, -.56, 2.34, '#35C08B', .165))):
-        P += [ball(k, k, k*1.18, (x, y, z), M(c, .22, coat=.6)), cyl(.018, .022, (x, y, z-k*1.18-.018), c, r2=.004, b=0, seg=14), tube([(x, y, z-k*1.2), (x*.55-1.75, y*.6-.24, z-.75), (-3.92, -.52, 1.30), (-3.93, -.50, .98)], .0035, '#FFFFFF')]
-    grp('balloons', P)
-    grp('gift1', gift(.25, .22, LILAC, SUN), (-2.36, -.44, .655), (0, 0, R(14)))
-    grp('gift2', gift(.34, .30, CORAL, '#FFFFFF', 0) + T(gift(.22, .18, '#35C08B', SUN), (.03, .01, .30), (0, 0, R(24))), (.98, -.62, 0), (0, 0, R(-12)))
-    # pháo giấy trên bàn
-    P = T([cyl(.012, .22, (0, 0, 0), BLUE, r2=.055, b=.003, seg=72), cyl(.0555, .012, (0, 0, .212), SUN, b=.003, seg=72)], (0, 0, .055), (0, R(68), 0)); grp('popper', P, (-1.42, -1.03, .98), (0, 0, R(-24)))
-    # giấy vụn rắc trên bàn và sàn
-    random.seed(27); P = []
-    for i in range(96):
-        desk_ = i < 34; x = random.uniform(-1.95, .75) if desk_ else random.uniform(-4.1, 4.1); y = random.uniform(-1.14, -.92) if desk_ else random.uniform(-2.35, -1.24); z = .9815 if desk_ else (.0055 if abs(x+.35) > 1.75 or y > -.85 else .0405)
-        P.append(box(random.uniform(.022, .040), random.uniform(.014, .024), .0025, (x, y, z), random.choice(pal), 0, 1, (R(random.uniform(-5, 5)), R(random.uniform(-7, 7)), random.random()*6.28)))
-    grp('confetti', P, wn=False)
 # ---------------- Noel: cây thông cạnh chú mèo, dây thông trên bảng, vòng nguyệt quế quanh đồng hồ, tất treo dưới máng phấn
 RED, GREEN, CREAM, GOLD = '#E0332B', '#12875A', '#FFF6E6', '#FFC02E'; PINE = ('#1B7D50', '#238F5D', '#2FA56D')
 GLOW = []                                       # chỗ có bóng đèn của dịp lễ: web chấm quầng sáng nhấp nháy ở đó [x, y, z, màu, cỡ]
 def glow(x, y, z, c, k=.17): GLOW.append((x, y, z, c, k))
-def bulb_(P, x, y, z, c, k=.0155): P.append(ball(k, k, k*1.2, (x, y, z), M(c, .4, emit=.50), u=22, v=14)); glow(x, y, z, c)
+def bulb_(P, x, y, z, c, k=.0155): P.append(ball(k, k, k*1.2, (x, y, z), M(c, .4, emit=.50), u=18, v=11)); glow(x, y, z, c)
 def along(pts, t):
     k = min(int(t*(len(pts)-1)), len(pts)-2); u = t*(len(pts)-1)-k; a, b = Vector(pts[k]), Vector(pts[k+1]); return a.lerp(b, u), (b-a).normalized()
 def fir(pts, n, rr=.056, L=.088, lobes=7, seed=1, cols=PINE):
@@ -630,11 +647,145 @@ def poinsettia(at):
             for i in range(n): P.append(leaf(L*k, w*k, (x, y, z+.006*q), (R(up), 0, a0+i*6.2832/n+q*.5), c, .45))
         for i in range(5): a = a0+i*1.2566; P.append(ball(.0125, .0125, .0125, (x+.019*math.cos(a), y+.019*math.sin(a), z+.024), '#FFD23F', u=24, v=14))
     grp('flower', P, at)
+# ---------------- Noel ấm cúng: phòng khoác áo đỏ rượu, lò sưởi thay tủ thấp, nến khắp phòng, mèo nằm sưởi lưng
+FLAME, FIRE, STEAM, DISCO, FIZZ = [], [], [], [], []   # (quả cầu gương [x, y, z, r], bọt nước ngọt)
+# chỗ web vẽ lửa nến [x, y, z đỉnh bấc, cỡ, tên món], lửa lò [x, y, z, rộng, cao], hơi nóng [x, y, z]
+WAX, WINE, HOLLY, BRASS, WALNUT = '#FFF0D6', '#B3222B', '#1E6A4E', '#F2B33A', '#8A5230'
+def brass(): return M(BRASS, .24, coat=.6)
+@fine(1.35)
+def candle(at, r, h, c=WAX, hold='', k=1.0, who='candle'):
+    """cây nến: thân sáp hơi trũng ở miệng, vài giọt chảy, bấc cháy sém. Lửa và quầng sáng do web vẽ"""
+    x, y, z = at; P = []; z0 = 0
+    if hold == 'dish':                                                          # đế đồng có quai
+        P += [lathe([(0, 0), (r*1.95, 0), (r*2.30, .010), (r*2.36, .020), (r*2.18, .020), (r*1.80, .009), (r*1.24, .009), (r*1.24, .030), (r*1.10, .032), (r*1.06, .010), (0, .010)], (x, y, z), brass(), 56), tube([(x+r*2.2, y, z+.014), (x+r*3.0, y, z+.010), (x+r*3.25, y, z+.030), (x+r*2.7, y, z+.042), (x+r*2.15, y, z+.022)], .0042, brass())]; z0 = .010
+    elif hold == 'stick':                                                       # chân nến cao
+        P += [lathe([(0, 0), (.046, 0), (.050, .006), (.040, .014), (.016, .022), (.011, .040), (.018, .052), (.010, .064), (.009, .096), (.017, .106), (.030, .114), (.031, .121), (r*1.2, .121), (r*1.2, .142), (r*1.04, .142), (r*1.04, .118), (0, .118)], (x, y, z), brass(), 52)]; z0 = .118
+    elif hold == 'jar':                                                         # cốc thuỷ tinh đỏ, ánh nến hắt qua thành cốc
+        P += [lathe([(0, 0), (r*1.20, 0), (r*1.36, .010), (r*1.42, h+.030), (r*1.36, h+.034), (r*1.30, h+.030), (r*1.24, h*.80), (0, h*.80)], (x, y, z), M('#D92B2B', .12, emit=.30, coat=.9), 56)]; z0 = .008
+    b = z+z0; e = .034 if h > .06 else h*.45                                   # đoạn sáp trên cùng trong hơn, ăn ánh lửa nên tự hửng lên
+    P += [lathe([(0, 0), (r*.985, 0), (r, .004), (r, h-e)], (x, y, b), M(c, .5), 52), lathe([(r, h-e), (r, h-e*.5)], (x, y, b), M(c, .5, emit=.10), 52), lathe([(r, h-e*.5), (r*.995, h-.010), (r*.95, h-.002), (r*.84, h), (r*.66, h-.007), (r*.30, h-.011), (0, h-.0115)], (x, y, b), M(c, .45, emit=.17), 52)]
+    random.seed(int(x*977+y*331)); 
+    for i in range(3):
+        a = random.uniform(-2.7, -.4); L = random.uniform(.22, .48)*h; rr = r*1.0; P.append(tube([(x+rr*.90*math.cos(a), y+rr*.90*math.sin(a), b+h-.003), (x+rr*1.02*math.cos(a), y+rr*1.02*math.sin(a), b+h-.014), (x+rr*1.01*math.cos(a), y+rr*1.01*math.sin(a), b+h-L)], r*.12, M(c, .5, emit=.06), taper=[.9, 1.0, 1.35]))
+    P.append(tube([(x, y, b+h-.013), (x+.0008, y, b+h+.006), (x+.0030, y, b+h+.0135)], .0021, '#2A1A14')); FLAME.append((x+.0022, y, b+h+.010, k, who)); return P
+def brickwork(x0, x1, z0, z1, y, bw=.098, bh=.047, gap=.008, dep=.020, seed=3, pal=('#B4543A', '#A44731', '#C2664A', '#9A3F2C', '#BA5C42')):
+    """một mảng gạch xây so le, mặt hướng ra trước"""
+    random.seed(seed); P = [box(x1-x0, .012, z1-z0, ((x0+x1)/2, y+.012, z0), '#E2CDB2', 0)]; n = max(1, round((z1-z0+gap)/(bh+gap))); hh = (z1-z0-gap*(n-1))/n
+    for j in range(n):
+        x = x0-(bw*.5+gap*.5 if j % 2 else 0)
+        while x < x1-1e-4:
+            a, b = max(x, x0), min(x+bw, x1)
+            if b-a > .018: P.append(box(b-a, dep, hh, ((a+b)/2, y+.004+random.uniform(-.002, .002), z0+j*(hh+gap)), random.choice(pal), .0045, 1))
+            x += bw+gap
+    return P
+@fine(1.3)
+def hearth():
+    """lò sưởi nhỏ đứng đúng chỗ tủ thấp. Mặt lò cao bằng mặt tủ nên heo đất và phiếu học phí vẫn nguyên chỗ cũ"""
+    X, Y, w, d, h, ow, oh = 2.37, -.33, 1.32, .56, .745, .74, .50; jw = (w-ow)/2; f = -d/2; C1, C2 = '#FFF3E0', '#F3E2C6'; P = []
+    for s in (-1, 1): P += [box(jw, d, h, (s*(ow/2+jw/2), 0, 0), C1, .012), box(jw+.022, .075, .095, (s*(ow/2+jw/2), f-.010, 0), C1, .014), box(jw-.12, .020, h-.27, (s*(ow/2+jw/2+.028), f-.004, .145), C2, .010), box(jw-.075, .012, h-.225, (s*(ow/2+jw/2+.028), f-.001, .1225), C1, .006)]
+    P += [box(ow+.02, d, h-oh, (0, 0, oh), C1, .004)]
+    # vành gạch quanh miệng lò: hai bên xây so le, phía trên là hàng gạch đứng hơi xoè
+    for s in (-1, 1): P += brickwork(min(s*ow/2, s*(ow/2+.072)), max(s*ow/2, s*(ow/2+.072)), .0, oh, f-.012, .072, .047, seed=5+s)
+    n = 13; random.seed(8)
+    for i in range(n): t = (i-(n-1)/2)/((n-1)/2); P.append(box(.056, .024, .092, (t*(ow/2+.040), f-.010, oh-.002), random.choice(('#B4543A', '#A44731', '#C2664A', '#9A3F2C')), .005, 1, rot=(0, R(t*7), 0)))
+    P += [box(w+.05, d+.05, .034, (0, -.012, h), C1, .012), box(w+.10, d+.10, .020, (0, -.022, h+.032), C2, .008), box(w+.14, d+.14, .055, (0, -.030, h+.050), WALNUT, .016, 4)]          # gờ và mặt lò gỗ
+    # lòng lò ám khói
+    P += [box(.03, d-.03, oh, (-ow/2+.012, .010, 0), '#5C3325', 0), box(.03, d-.03, oh, (ow/2-.012, .010, 0), '#5C3325', 0), box(ow, .03, oh, (0, d/2-.045, 0), '#4A2A20', 0), box(ow, d-.03, .02, (0, .010, oh-.018), '#3A2119', 0), box(ow, d-.02, .022, (0, .008, 0), '#6B4434', 0)]
+    random.seed(4)
+    for j in range(7):                                                          # mạch gạch vách trong
+        for i in range(6):
+            x = -ow/2+.03+(i+(.5 if j % 2 else 0))*.118; 
+            if x < ow/2-.10: P.append(box(.108, .012, .058, (x+.054, d/2-.062, .022+j*.068), random.choice(('#6A3B2A', '#5A3023', '#74432F')), .004, 1))
+    P.append(box(w+.10, .20, .045, (0, f-.115, 0), '#C9B59B', .012))            # bệ đá trước lò
+    # củi, than hồng, giá sắt
+    IR = M('#2B2523', .45); ember = M('#7E4711', .8, emit=.5)
+    for s in (-1, 1): P += [box(.022, .32, .020, (s*.19, .02, .062), IR, .004), box(.022, .022, .045, (s*.19, -.12, .022), IR, .003), box(.022, .022, .045, (s*.19, .15, .022), IR, .003), lathe([(0, 0), (.020, 0), (.014, .02), (.011, .10), (.020, .115), (.022, .135), (.012, .152), (0, .156)], (s*.19, -.150, .030), brass(), 40)]
+    P.append(melt([ball(random.uniform(.045, .075), random.uniform(.04, .06), random.uniform(.016, .026), (random.uniform(-.23, .23), random.uniform(-.06, .10), .036), ember) for _ in range(16)], ember, .014, 4, .5))
+    for a, y, z, L, rr, tilt, yaw in ((-.02, .085, .118, .50, .046, 90, 4), (.03, -.045, .112, .46, .042, 90, -6), (0, .020, .178, .44, .040, 84, 9), (-.05, .055, .215, .30, .030, 64, 24)):
+        Q = [cyl(rr, L, (0, 0, -L/2), '#5B3622', b=.006, seg=40), cyl(rr*.90, L+.004, (0, 0, -L/2-.002), '#D09A62', b=.002, seg=40), cyl(rr*.46, L+.006, (0, 0, -L/2-.003), '#B57C45', b=.001, seg=30)]; P += T(Q, (a, y, z), (0, R(tilt), R(yaw)))
+    grp('hearth', P, (X, Y, 0)); FIRE.append((X, Y-.035, .060, .50, .43)); return h+.105
+def noel_rug():
+    """thảm len: nền đỏ, viền kem, bông tuyết đan"""
+    X, Y = -.35, -1.72; seam = [(1.0, '#F6E6CB', .030), (.955, WINE, .034), (.80, '#F6E6CB', .037), (.775, HOLLY, .040), (.70, '#F6E6CB', .043), (.675, WINE, .046), (0, None, .046)]; P = []
+    for (q, c, z), (q1, _, _) in zip(seam, seam[1:]): P.append(lathe([(q, 0), (q, z-.006), (q-.006, z), (max(q1-.012, 0), z)], m=c, seg=130))      # từng vành một, không chồng lên nhau
+    for p in P: p.scale = (1.72, .92, 1)
+    def flake(x, y, k, z):
+        bm = bmesh.new()
+        for i in range(6):
+            a = R(i*60); c, d = math.cos(a), math.sin(a); st = lambda u0, v0, u1, v1, t, h=0: bm.faces.new([bm.verts.new((x+p*c-q*d, y+p*d+q*c, z+h)) for p, q in ((u0-(v1-v0)*t, v0+(u1-u0)*t), (u0+(v1-v0)*t, v0-(u1-u0)*t), (u1+(v1-v0)*t, v1-(u1-u0)*t), (u1-(v1-v0)*t, v1+(u1-u0)*t))][::-1])
+            st(0, 0, 0, k, .065, .0006*(i % 3)); [st(0, k*.52, s_*k*.26, k*.80, .13) for s_ in (-1, 1)]
+        me = bpy.data.meshes.new('p'); bm.normal_update(); [f.normal_flip() for f in bm.faces if f.normal.z < 0]; bm.to_mesh(me); bm.free(); me.materials.append(M('#F6E6CB')); o = bpy.data.objects.new('p', me); C.collection.objects.link(o); return [o]
+    for i in range(16): a = 2*math.pi*(i+.5)/16; P += flake(1.51*math.cos(a), .808*math.sin(a), .080, .0385)
+    for i in range(7): a = 2*math.pi*i/7+.3; P += flake(.72*math.cos(a), .385*math.sin(a), .125, .0470)
+    P += flake(0, 0, .20, .0470)
+    # tấm thảm nhỏ của mèo trước lò sưởi
+    cx, cy = K('cat', CAT)[0]+.05, K('cat', CAT)[1]+.02
+    for q, q1, c, hh in ((1.0, .89, WINE, .022), (.90, .83, '#F6E6CB', .026), (.84, 0, WINE, .029)): o = lathe([(q, 0), (q, hh-.007), (q-.010, hh), (q1, hh)], (cx-X, cy-Y, 0), c, 90); o.scale = (.62, .355, 1); P.append(o)
+    grp('rug', P, (X, Y, 0))
+@fine(1.6)
+def cocoa(x, y, z):
+    """cốc ca cao nóng: men đỏ, hoa tuyết, kẹo dẻo nổi, kẹo gậy khuấy"""
+    P = [lathe([(0, 0), (.058, 0), (.068, .006), (.072, .020), (.074, .125), (.0765, .132), (.0745, .136), (.069, .130), (.066, .030), (0, .026)], m=M(RED, .22, coat=.8), seg=64), cyl(.0685, .004, (0, 0, .108), '#6B3A22', b=0, seg=56), lathe([(.0738, .040), (.0752, .044), (.0757, .052), (.0752, .056)], m='#FFFFFF', seg=64)]
+    P.append(tube([(.070, 0, .108), (.108, 0, .112), (.122, 0, .076), (.106, 0, .040), (.071, 0, .034)], .0095, M(RED, .22, coat=.8), taper=[1.1, 1, 1, 1, 1.1]))
+    for a, q, k in ((20, .026, 1), (140, .030, .92), (255, .028, 1.05), (310, .046, .8), (80, .048, .8)): P.append(box(.026*k, .026*k, .020*k, (q*math.cos(R(a)), q*math.sin(R(a)), .106), '#FFF8EE', .008, 4, rot=(R(a % 13), R(a % 17-8), R(a))))
+    for i in range(8): a = R(i*45+10); P.append(ball(.0062, .0062, .0062, (.0755*math.cos(a), .0755*math.sin(a), .086), '#FFFFFF', u=20, v=12))
+    P += cane(.150, .0062, (.030, .018, .040), (R(-6), R(17), R(20)), 11); P = T(P, (0, 0, 0), (0, 0, R(-28))); grp('tea', P, (x, y, z)); STEAM.append((x, y, z+.135))
+@fine(1.4)
+def lantern(at, k=1.0, who='lantern'):
+    """đèn lồng sắt: bốn cột, mái chóp, quai treo, trong thắp một cây nến"""
+    x, y, z = at; m = M('#7C1A20', .34, coat=.5); g = brass(); w, h = .098*k, .250*k; P = [box(w*2.30, w*2.30, .022*k, (x, y, z), m, .006), box(w*2.02, w*2.02, .012*k, (x, y, z+.021*k), m, .003), box(w*2.22, w*2.22, .018*k, (x, y, z+h+.030*k), m, .005)]
+    for a in (-1, 1):
+        for b in (-1, 1): P += [box(.015*k, .015*k, h, (x+a*w, y+b*w, z+.032*k), m, .003), ball(.0085*k, .0085*k, .0085*k, (x+a*w*1.05, y+b*w*1.05, z+.040*k+h), g, u=20, v=12)]
+        P += [box(.007*k, w*2, .007*k, (x+a*w, y, z+.032*k+h*.62), m, 0, 1), box(w*2, .007*k, .007*k, (x, y+a*w, z+.032*k+h*.62), m, 0, 1), box(.007*k, .007*k, h*.99, (x+a*w, y, z+.032*k), m, 0, 1)]
+    P += [lathe([(w*1.36, 0), (w*1.40, .006*k), (w*.95, .040*k), (w*.46, .075*k), (w*.40, .098*k), (w*.44, .102*k), (0, .112*k)], (x, y, z+h+.046*k), m, 4, rot=(0, 0, R(45))), tube([(x+.034*k*math.cos(R(t)), y, z+h+.180*k+.034*k*math.sin(R(t))) for t in range(0, 360, 30)], .0050*k, g, cyclic=True, res=8)]
+    P += candle((x, y, z+.034*k), .034*k, .115*k, WAX, k=1.05*k, who=who); return P
+@fine(1.35)
+def logbasket(at):
+    """giỏ củi đan cạnh lò"""
+    P = [lathe([(0, 0), (.150, 0), (.160, .010), (.184, .215), (.176, .216), (.150, .03), (0, .03)], m='#B98248', seg=30)]
+    for i in range(6): z = .022+i*.036; q = .1575+.026*(z/.21); P.append(tube([(q*math.cos(2*math.pi*k/12), q*math.sin(2*math.pi*k/12), z) for k in range(12)], .0135, ('#C9935A', '#A8713C')[i % 2], cyclic=True, res=4))
+    P.append(tube([(.186*math.cos(2*math.pi*k/12), .186*math.sin(2*math.pi*k/12), .220) for k in range(12)], .0135, '#8E5A2E', cyclic=True, res=5))
+    for s in (-1, 1): P.append(tube([(s*.186, -.05, .215), (s*.225, -.03, .275), (s*.225, .03, .275), (s*.186, .05, .215)], .0095, '#8E5A2E', res=6))
+    for lx, ly, lz, rr, tx, ty in ((-.070, .02, .06, .046, 8, -7), (.062, .045, .07, .043, -6, 9), (.015, -.070, .05, .047, 11, 4), (-.095, -.055, .04, .036, 7, -16), (.110, -.045, .05, .037, 6, 15)):
+        P += T([cyl(rr, .33, (0, 0, 0), '#6B4229', b=.004, seg=26), cyl(rr*.90, .003, (0, 0, .3285), '#DDAE76', b=0, seg=24), cyl(rr*.48, .003, (0, 0, .3300), '#C08A52', b=0, seg=18)], (lx, ly, lz), (R(tx), R(ty), 0))
+    grp('logs', P, at)
+def plaid_pillow(w, d, h, loc, rot, n=28):
+    """gối kẻ ô: mặt trước chia lưới, mỗi ô vải một màu; viền và lưng may vải trơn"""
+    pl = K('plaid'); hue = pl['hue']; seq = [q[0] for q in pl['tile'] for _ in range(q[2])]; tot = len(seq); bm = bmesh.new(); cols, mats = [WINE], {}
+    def at(u, v, q): e = max(0, (1-abs(2*u-1)**3.2)*(1-abs(2*v-1)**3.2))**.52; return ((u-.5)*w*(1-.05*(2*v-1)**2), q*d*.5*e, (v-.5)*h*(1-.05*(2*u-1)**2))
+    G = [[bm.verts.new(at(i/n, j/n, -1)) for j in range(n+1)] for i in range(n+1)]
+    for i in range(n):
+        for j in range(n):
+            q = tuple((x+y)/2 for x, y in zip(lin(hue[seq[int(i*1.02+3) % tot]]), lin(hue[seq[int(j*1.02+9) % tot]])))[:3]; hx = '#'+''.join('%02X' % round(255*(x*12.92 if x <= .0031308 else 1.055*x**(1/2.4)-.055)) for x in q)
+            if hx not in mats: mats[hx] = len(cols); cols.append(hx)
+            f = bm.faces.new((G[i][j], G[i+1][j], G[i+1][j+1], G[i][j+1])); f.material_index = mats[hx]
+    m = 7; B = [[(G[i*n//m][j*n//m] if i in (0, m) or j in (0, m) else bm.verts.new(at(i/m, j/m, 1))) for j in range(m+1)] for i in range(m+1)]
+    for i in range(m):
+        for j in range(m):
+            ring = []                                                          # mép dùng chung đỉnh với mặt trước để không hở đường may
+            for (a0, b0), (a1, b1) in (((i, j), (i, j+1)), ((i, j+1), (i+1, j+1)), ((i+1, j+1), (i+1, j)), ((i+1, j), (i, j))):
+                ring.append(B[a0][b0])
+                if a0 == a1 and a0 in (0, m): ring += [G[a0*n//m][k] for k in (range(b0*n//m+1, b1*n//m) if b1 > b0 else range(b0*n//m-1, b1*n//m, -1))]
+                if b0 == b1 and b0 in (0, m): ring += [G[k][b0*n//m] for k in (range(a0*n//m+1, a1*n//m) if a1 > a0 else range(a0*n//m-1, a1*n//m, -1))]
+            bm.faces.new(ring)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); me = bpy.data.meshes.new('p'); bm.to_mesh(me); bm.free(); [me.materials.append(M(c, .85)) for c in cols]
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new('p', me); C.collection.objects.link(o); o.location = loc; o.rotation_euler = Euler(rot); return o
+def noel_lights(mode):
+    """ánh sáng của đêm Noel: nến và đèn cây đi cùng lớp đèn bàn, lửa lò sưởi là một lớp riêng để web cho bập bùng"""
+    if mode == 'lamp':
+        for x, y, z, k, who in FLAME: light('POINT', (x, y, z+.030), (0, 0, 0), 1.9*k*(.26 if 'jar' in who else .72 if who == 'candles2' else 1), (1, .55, .20), .022)
+        X, Y, Z, q = K('tree')
+        for a, zz, e in ((-60, .60, 4.2), (-118, .68, 4.2), (-90, .95, 4.6), (-40, 1.08, 2.8), (-140, 1.14, 2.8), (-90, 1.36, 1.5)): light('POINT', (X+math.cos(R(a))*.62*q*(1.7-zz)*.62, Y+math.sin(R(a))*.62*q*(1.7-zz)*.62-.06, Z+zz*q), (0, 0, 0), e, (1, .66, .30), .05)
+    elif mode == 'flash':
+        for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
+        x, y, z, w, h = FIRE[0]; light('AREA', (x, y-.05, z+.21), (R(90), 0, 0), 24, (1, .37, .080), w*.86, h*.70); light('POINT', (x, y+.03, z+.20), (0, 0, 0), .9, (1, .33, .06), .10)
+        light('POINT', (x-.10, y-.82, .60), (0, 0, 0), 12, (1, .42, .12), .24); light('POINT', (x-.50, y-.72, 1.42), (0, 0, 0), 9, (1, .44, .14), .32)
 def fest_noel():
-    GLOW.clear(); warm = '#FFC873'; pal = (RED, GOLD, CREAM, '#3FA9F5')
+    warm = '#FFC873'; pal = (RED, GOLD, CREAM, GOLD); X, Y, Z, TS = K('tree'); XT, YT, ZT = X, Y, Z
     # cây thông trên bệ cửa sổ, ngay cạnh chú mèo
-    X, Y, Z = -3.70, -.38, .655; P = [lathe([(0, 0), (.120, 0), (.128, .008), (.158, .165), (.164, .172), (.164, .196), (.150, .200), (.138, .180), (0, .175)], m=RED, seg=52), lathe([(.1435, .072), (.1480, .076), (.1530, .108), (.1490, .112)], m=GOLD, seg=52), cyl(.040, .16, (0, 0, .15), '#8A5A34', b=.004, seg=26)]
-    TI = ((.235, .60, .400, 11, 0), (.43, .80, .335, 10, 1.7), (.625, .98, .268, 9, .6), (.81, 1.14, .200, 8, 2.2), (.98, 1.30, .128, 7, .9))
+    X = Y = Z = 0; P = [lathe([(0, 0), (.120, 0), (.128, .008), (.158, .165), (.164, .172), (.164, .196), (.150, .200), (.138, .180), (0, .175)], m=RED, seg=52), lathe([(.1435, .072), (.1480, .076), (.1530, .108), (.1490, .112)], m=GOLD, seg=52), cyl(.040, .16, (0, 0, .15), '#8A5A34', b=.004, seg=26)]
+    n0 = len(GLOW); TI = ((.235, .60, .400, 11, 0), (.43, .80, .335, 10, 1.7), (.625, .98, .268, 9, .6), (.81, 1.14, .200, 8, 2.2), (.98, 1.30, .128, 7, .9))
     for i, (a, b, q, n, ph) in enumerate(TI): P.append(tier(a, b, q, n, PINE[min(2, i//2)], ph=ph))
     random.seed(12)
     for i, (a, b, q, n, ph) in enumerate(TI):
@@ -645,11 +796,11 @@ def fest_noel():
                 c = pal[(k+i) % 4] if k % 2 == 0 else warm; x, y, z = w*math.cos(t), w*math.sin(t), a+(b-a)*.055
                 if k % 2 == 0: g = .031-.0025*i; P += [ball(g, g, g, (x, y, z-g), M(c, .22, coat=.7), u=26, v=16), cyl(.0075, .010, (x, y, z-.004), GOLD, b=.001, seg=12)]
                 else: bulb_(P, x, y, z-.006, c)
-    g0 = len(GLOW); GLOW[:] = [(gx+X, gy+Y, gz+Z, gc, gk) for gx, gy, gz, gc, gk in GLOW]
-    grp('tree', P, (X, Y, Z)); gold = M('#FFC02E', .22, emit=.35, coat=.8); grp('treestar', [star(.098, .040, gold, (0, -.020, 0), b=.013)], (X, Y, Z+1.345), (0, R(7), 0)); piv('treestar', X, Y, Z+1.30); glow(X, Y-.05, Z+1.345, '#FFD98A', .62)
+    GLOW[n0:] = [(gx*TS+XT, gy*TS+YT, gz*TS+ZT, gc, gk) for gx, gy, gz, gc, gk in GLOW[n0:]]; P = T(P, (0, 0, 0), (0, 0, 0), TS); X, Y, Z = XT, YT, ZT; tz = Z+1.345*TS
+    grp('tree', P, (X, Y, Z)); gold = M('#FFC02E', .22, emit=.35, coat=.8); grp('treestar', [star(.112, .044, gold, (0, -.022, 0), b=.014)], (X, Y, tz), (0, R(7), 0)); piv('treestar', X, Y, tz-.05); glow(X, Y-.05, tz, '#FFD98A', .70)
     # dây thông trên bảng, dưới treo những quả châu mang chữ (chữ do web viết, đổi theo ngôn ngữ)
     n, dx = 18, .1505; x0 = -.62-(n-1)/2*dx; pts = [(x0+i*dx, -.055, 3.362-.076*math.sin(math.pi*i/(n-1))) for i in range(n)]; path = [(x0-.142, -.095, 3.02), (x0-.156, -.085, 3.20), (x0-.128, -.060, 3.345)]+pts+[(pts[-1][0]+.128, -.060, 3.345), (pts[-1][0]+.156, -.085, 3.20), (pts[-1][0]+.142, -.095, 3.02)]
-    P = fir([(a, b-.004, c+.022) for a, b, c in path], 96, .056, .088, seed=5); random.seed(8)
+    P = fir([(a, b-.004, c+.022) for a, b, c in path], 68, .058, .098, 6, seed=5); random.seed(8)
     for i, (x, y, z) in enumerate(pts):
         P += [cyl(.0705, .034, (x, -.066, z-.092), M((RED, GREEN)[i % 2], .30, coat=.6), b=.014, seg=70, rot=(R(90), 0, 0)), cyl(.013, .020, (x, -.082, z-.026), GOLD, b=.003, seg=12)]
         if i < n-1: bulb_(P, x+dx/2, -.112, (z+pts[i+1][2])/2+.026+random.uniform(-.012, .016), (warm, '#FF6A4D', warm, '#7FE0A8')[i % 4], .0145)
@@ -657,19 +808,25 @@ def fest_noel():
     grp('garland', P); decal('garland', n*dx, .30, (x0-dx/2, -.1015, 3.05))
     global GARLAND; GARLAND = [[round((x-(x0-dx/2))/(n*dx), 4), round((z-3.05)/.30, 4)] for x, _, z in pts]
     # vòng nguyệt quế ôm quanh đồng hồ
-    cx, cz, q = 1.30, 2.80, .312; ring = [(cx+q*math.cos(2*math.pi*i/36), -.050, cz+q*math.sin(2*math.pi*i/36)) for i in range(37)]; P = fir(ring[:-1]+ring[:1], 56, .058, .088, seed=9); random.seed(3)
+    cx, cz, q = 1.30, 2.80, .312; ring = [(cx+q*math.cos(2*math.pi*i/36), -.050, cz+q*math.sin(2*math.pi*i/36)) for i in range(37)]; P = fir(ring[:-1]+ring[:1], 40, .060, .096, 6, seed=9); random.seed(3)
     for k in range(9):
         a = R(k*40+14)
-        for j in range(3): b = a+R((j-1)*4.4); w = q+(.014 if j == 1 else -.012); P.append(ball(.0145, .0145, .0145, (cx+w*math.cos(b), -.098, cz+w*math.sin(b)), M(RED, .25, coat=.6), u=34, v=20))
+        for j in range(3): b = a+R((j-1)*4.4); w = q+(.014 if j == 1 else -.012); P.append(ball(.0145, .0145, .0145, (cx+w*math.cos(b), -.098, cz+w*math.sin(b)), M(RED, .25, coat=.6), u=22, v=13))
         if k % 2 == 0: a += R(20); bulb_(P, cx+q*math.cos(a), -.100, cz+q*math.sin(a), warm, .0130)
     a = R(-128); P += bow(.21, RED, (cx+q*math.cos(a), -.112, cz+q*math.sin(a)), (0, R(-20), 0), 1.05); grp('wreath', P)
-    # ba chiếc tất treo dưới máng phấn
-    for i, (x, c, c2, art) in enumerate(((-.155, RED, '#FFFFFF', 'star'), (.052, GREEN, GOLD, 'dots'), (.259, CREAM, GREEN, 'stripe'))): grp('sock%d' % i, sock(c, c2, art, (x+.02, -.184, 1.464), (0, R((-3, 2, -2)[i]), 0))+[ball(.011, .011, .011, (x-.018, -.194, 1.514), GOLD, u=30, v=18)], wn=False); piv('sock%d' % i, x-.018, -.184, 1.512)
+    # ba chiếc tất treo dưới mặt lò sưởi, dây thông vắt ngang mép lò
+    for i, (x, c, c2, art) in enumerate(((1.795, RED, '#FFFFFF', 'star'), (2.330, CREAM, GREEN, 'stripe'), (2.865, GREEN, GOLD, 'dots'))): grp('sock%d' % i, sock(c, c2, art, (x+.02, -.722, .742), (0, R((-3, 2, -2)[i]), 0))+[ball(.011, .011, .011, (x-.018, -.732, .792), GOLD, u=30, v=18)], wn=False); piv('sock%d' % i, x-.018, -.722, .790)
+    ed = [(1.640+i*1.460/28, -.716, .800-.030*abs(math.sin(math.pi*2*i/28))) for i in range(29)]; P = fir(ed, 40, .047, .078, 6, seed=15); random.seed(5)
+    for i in range(9): x, y, z = along(ed, (i+.5)/9)[0]; bulb_(P, x, y-.046, z+.006, warm, .0125)
+    for i in range(8):
+        x, y, z = along(ed, (i+1)/9)[0]; P += [ball(.0125, .0125, .0125, (x+dx_, y-.048, z+dz_), M(RED, .25, coat=.6), u=20, v=12) for dx_, dz_ in ((-.013, .004), (.013, .008), (.001, -.013))]
+    for x, k in ((1.640, .165), (2.370, .145), (3.100, .165)): P += bow(k, RED, (x, -.775, .800 if x != 2.370 else .796), (0, 0, 0), .80)
+    grp('mantelfir', P)
     # mũ Noel: mèo, heo đất, đèn bàn
-    cm = Matrix.Translation((WX+.24, -.41, .655)) @ Euler((0, 0, R(-6))).to_matrix().to_4x4()
+    q_ = K('cat', CAT); cm = Matrix.Translation(q_[:3]) @ Euler((0, 0, R(q_[3]))).to_matrix().to_4x4()
     grp('hatcat', santa(tuple(cm @ Vector((-.262, -.118, .182+.090))), (R(6), R(-7), 0), .072, .170, 1)); grp('hatpig', santa((2.24-.100, -.35-.030, .85+.424), (R(4), R(-15), 0), .094, .215, 1)); grp('hatlamp', santa((-1.6375, -.521, 1.752), (R(-8), R(-24), 0), .058, .150, -1))
     # hộp quà: một hộp trên bệ, một chồng trên sàn, một chồng cạnh bàn
-    grp('gift1', gift(.25, .22, GREEN, GOLD), (-2.36, -.44, .655), (0, 0, R(14))); grp('gift3', gift(.42, .32, RED, CREAM, 0)+T(gift(.27, .22, CREAM, RED), (-.03, .01, .32), (0, 0, R(22))), (-3.16, -1.02, 0), (0, 0, R(9))); grp('gift2', gift(.34, .30, '#2E6BD6', '#FFFFFF', 0)+T(gift(.22, .18, GOLD, RED), (.03, .01, .30), (0, 0, R(24))), (.98, -.62, 0), (0, 0, R(-12))); grp('gift4', gift(.21, .16, GREEN, RED), (-2.74, -1.12, 0), (0, 0, R(-20)))
+    grp('gift1', gift(.25, .22, GREEN, GOLD), (-2.36, -.44, .655), (0, 0, R(14))); grp('gift3', gift(.42, .32, RED, CREAM, 0)+T(gift(.27, .22, CREAM, RED), (-.03, .01, .32), (0, 0, R(22))), (-3.22, -1.02, 0), (0, 0, R(9))); grp('gift2', gift(.34, .30, GREEN, GOLD, 0)+T(gift(.22, .18, CREAM, RED), (.03, .01, .30), (0, 0, R(24))), (.98, -.62, 0), (0, 0, R(-12))); grp('gift4', gift(.21, .16, GREEN, RED), (-2.74, -1.12, 0), (0, 0, R(-20)))
     # trên bàn và trên lịch: kẹo gậy trong cốc bút, đĩa bánh gừng, nhành ô rô
     grp('cane', cane(.215, .0112, (-.568, -.375, 1.000), (R(-9), R(14), R(-12)))); DX, DY, DZ = .655, -1.030, .98
     P = [lathe([(0, 0), (.072, 0), (.112, .012), (.118, .017), (.112, .018), (.074, .008), (0, .007)], m='#FFFFFF', seg=60), lathe([(.1105, .0165), (.1195, .0185), (.1105, .0200)], m=RED, seg=60)]+ginger(1.0, (-.022, .040, .0085), (0, 0, R(24)))+[star(.036, .011, '#D9954F', (.058, .040, .0085), (R(90), 0, R(12)), b=.004), star(.024, .003, '#FFFFFF', (.058, .040, .0200), (R(90), 0, R(12)), b=.001)]; grp('cookies', P, (DX, DY, DZ))
@@ -693,7 +850,24 @@ def fest_noel():
     grp('flakes', P, wn=False)
     # tuyết đọng ngoài bậu cửa
     random.seed(6); P = [ball(random.uniform(.15, .23), .085, random.uniform(.050, .092), (WX-WW/2+.06+i*(WW-.12)/8, .175, WZ+.004), '#FFFFFF') for i in range(9)]; grp('sillsnow', [melt(P, M('#FFFFFF', .85), .018, 10, .20)], wn=False)
-    poinsettia((-3.80, -.98, 0))
+    poinsettia((-3.86, -1.00, 0))
+    # nến: trên mặt lò, cụm nến trên bàn, cốc nến ở bệ cửa sổ, một cây trên nóc kệ; đèn lồng cạnh chồng quà
+    zt = .850; grp('candles1', candle((1.700, -.440, zt), .0285, .205, WAX, 'stick', 1.12, 'candles1')+candle((1.805, -.225, zt), .0385, .245, RED, 'dish', 1.18, 'candles1'), wn=False); grp('candles5', candle((3.035, -.400, zt), .0360, .165, WAX, 'dish', 1.12, 'candles5'), wn=False)
+    DX, DY, DZ = -1.735, -.975, .98; P = [cyl(.212, .020, (DX, DY, DZ), '#7A4C2C', b=.004, seg=64), cyl(.201, .0215, (DX, DY, DZ), '#D9A468', b=.002, seg=64), cyl(.142, .0222, (DX, DY, DZ), '#C68F54', b=.001, seg=56)]
+    P += candle((DX-.070, DY+.050, DZ+.022), .056, .250, WAX, k=1.32, who='candles2')+candle((DX+.074, DY+.030, DZ+.022), .052, .165, RED, k=1.22, who='candles2')+candle((DX-.004, DY-.098, DZ+.022), .049, .098, WAX, k=1.15, who='candles2')
+    P += fir([(DX-.196, DY-.065, DZ+.038), (DX-.142, DY-.148, DZ+.040), (DX-.035, DY-.190, DZ+.038), (DX+.082, DY-.170, DZ+.040), (DX+.178, DY-.095, DZ+.038)], 19, .034, .062, seed=23)+[ball(.0155, .0155, .0155, (DX+x, DY+y, DZ+.056), M(RED, .25, coat=.6), u=20, v=12) for x, y in ((-.136, -.152), (-.110, -.172), (.074, -.188), (.104, -.174), (.140, -.128))]; grp('candles2', P, wn=False)
+    P = []
+    for x, y, h, k in ((-3.030, -.120, .100, 1.12), (-2.800, -.135, .150, 1.18), (-2.570, -.115, .085, 1.08)): P += candle((x, y, 1.040), .041, h, WAX, 'jar', k, 'candles3jar')
+    grp('candles3', P, wn=False); grp('candles4', candle((3.610, -.250, 2.360), .038, .165, WAX, 'dish', 1.12, 'candles4')+candle((3.705, -.165, 2.360), .034, .105, RED, 'dish', 1.02, 'candles4'), wn=False)
+    grp('lantern', lantern((-2.325, -1.060, .001), 1.18), wn=False); logbasket((1.255, -.345, 0))
+    grp('plaidpillow', [plaid_pillow(.42, .16, .31, (0, 0, .150), (0, 0, 0))], (-3.00, -.180, .655), (R(-10), 0, R(4)))
+    # chăn len vắt mép bệ và cuốn sách đang đọc dở
+    P = [box(.50, .40, .034, (0, 0, 0), '#F4E3C6', .014, 4), box(.485, .39, .030, (.006, .004, .032), WINE, .013, 4), box(.47, .38, .030, (-.004, 0, .060), '#F4E3C6', .013, 4)]; grp('blanket', P, (-2.80, -.465, .655), (0, 0, R(-5)))
+    P = T([box(.235, .165, .010, (0, 0, 0), HOLLY, .004), box(.112, .152, .020, (-.058, 0, .007), PAPER, .006, 3, rot=(0, R(-4), 0)), box(.112, .152, .020, (.058, 0, .007), PAPER, .006, 3, rot=(0, R(4), 0)), box(.012, .175, .003, (.004, -.012, .029), RED, 0, 1)], (0, 0, 0)); grp('novel', P, (-2.79, -.475, .748), (0, 0, R(14)))
+    # dây đèn vàng võng trên khung cửa sổ
+    P = []; pts = [(-3.86+i*1.48/32, -.062, 2.905-.060*abs(math.sin(math.pi*3*i/32))) for i in range(33)]; P.append(tube(pts, .0042, '#2C5A45', res=2))
+    for i in range(12): x, y, z = along(pts, (i+.5)/12)[0]; P.append(cyl(.008, .016, (x, y-.006, z-.020), '#2C5A45', b=.002, seg=12)); bulb_(P, x, y-.008, z-.030, warm, .0145)
+    grp('winlights', P)
     # xe trượt của ông già Noel, thỉnh thoảng bay ngang cửa sổ
     QL[0] = .75; P = deer(.40, '#FF2A1A')+deer(.215, '#3A2415')+deer(.03, '#3A2415'); V = [(-.150, .030), (.105, .030), (.130, .060), (.128, .125), (.112, .125), (.085, .085), (.010, .080), (-.070, .092), (-.110, .150), (-.158, .160), (-.172, .100)]
     Q = [ext(V, .095, M(RED, .35, emit=.12), (0, -.0475, 0), b=.010), tube([(-.175, -.040, .008), (.02, -.040, -.002), (.140, -.040, .010), (.172, -.040, .052), (.150, -.040, .078)], .0075, GOLD), tube([(-.175, .040, .008), (.02, .040, -.002), (.140, .040, .010), (.172, .040, .052), (.150, .040, .078)], .0075, GOLD), ball(.062, .044, .064, (-.092, 0, .185), '#8A5A34'), ball(.050, .040, .056, (.012, 0, .135), M(RED, .5, emit=.12)), ball(.0275, .026, .027, (.018, 0, .205), '#F3C3A0'), ball(.026, .025, .030, (.030, 0, .188), '#FFFFFF'), tube([(.014, 0, .222), (.004, 0, .252), (-.024, 0, .262)], .024, M(RED, .5, emit=.12), taper=[1, .6, .2]), ball(.0095, .0095, .0095, (-.030, 0, .262), '#FFFFFF'), tube([(.040, -.028, .150), (.085, -.030, .148)], .0125, RED), tube([(.085, -.020, .150), (.24, -.020, .128), (.52, -.018, .118)], .0024, GOLD)]
@@ -722,14 +896,21 @@ def fest_icons():
     grp('glass', P, (2.4, y, z), (0, 0, R(-14)))
 GARLAND = []
 FEST['icons'] = dict(build=fest_icons, hide=[])
-FEST['noel'] = dict(build=fest_noel, hide=['plant', 'pillow'], follow=dict(hatcat='cathead', hatpig='piggy', hatlamp='lamphead', wreath='clock', treestar='tree', cane='pencup', holly='calendar'), ghost=['sleigh'], fixed=['wreath', 'holly', 'flakes'],
-    dens=dict(flower=1.35, tree=1.5, treestar=1.8, garland=1.15, wreath=1.4, sock0=3.6, sock1=3.6, sock2=3.6, hatcat=2.4, hatpig=2.2, hatlamp=2.2, gift1=1.2, gift2=1.1, gift3=1.05, gift4=1.2, cane=1.6, cookies=2.4, holly=1.9, sprig=1.6, flakes=.9, sillsnow=.8, sleigh=1.5),
-    gloss=dict(flower=.12, tree=.10, treestar=.9, garland=.22, wreath=.14, cookies=.18, cane=.35, gift1=.16, gift2=.16, gift3=.16, gift4=.16, sleigh=.2))
-FEST['newyear'] = dict(build=fest_newyear, hide=['stool', 'slippers', 'paperball'], follow=dict(hatcat='cathead', hatpig='piggy'))
+SKIN_NOEL = dict(WALL='#A8262D', TRIM='#FFF4E4', OAK='#C98F58', OAK2='#A2663A', OAK3='#EBCB9F', CORAL='#CF2F2C', MINT='#2F7D5E',
+    paper=[('#A23338', .170), ('#932A30', .170)], bead=[('#F6E6CD', .118), ('#DCC4A0', .011)], floor0='#7E4E2C', floor=['#A9703F', '#9E6637', '#B47A47', '#98612F', '#AB733F'], rug=noel_rug,
+    plaid=dict(per=.215, tile=[('g', .27, 5), ('r', .19, 4), ('c', .040, 1), ('r', .15, 3), ('y', .035, 1), ('r', .315, 6)], hue=dict(r='#C0272D', g='#174F3B', c='#FFF1D6', y='#E9B24A')), tie=GOLD, plinth='#E3CDAA', panel='#F8EAD2', cushion='#2A6B51',
+    cat=(1.445, -1.005, .030, 5), tree=(-3.66, -.40, .655, 1.20), cal=(HOLLY, '#15503A'), shelfback='#D9B081', boxes=('#C8353A', '#A3242B', '#F2DFC0', '#2F7D5E'), bigbooks=('#B3222B', '#F6E6CB', '#2A6B51', '#D9A441'), wire='#2C5A45', mug=cocoa, stand=hearth, lights=noel_lights, fairylight=(.26, 1.5), binders=('#2A6B51', '#C8353A', '#E9B24A', '#F2DFC0', '#8E2028'), slipper='#CF2F2C', cap=('#2C5546', '#214236'))
+FEST['noel'] = dict(build=fest_noel, skin=SKIN_NOEL, room=True, hide=['plant', 'pillow', 'backpack', 'cactus', 'vase'], follow=dict(hatcat='cathead', hatpig='piggy', hatlamp='lamphead', wreath='clock', treestar='tree', cane='pencup', holly='calendar'), ghost=['sleigh'], fixed=['wreath', 'holly', 'flakes', 'hearth', 'mantelfir', 'winlights'],
+    dens=dict(flower=1.35, tree=1.5, treestar=1.8, garland=1.15, wreath=1.4, sock0=3.6, sock1=3.6, sock2=3.6, hatcat=2.4, hatpig=2.2, hatlamp=2.2, gift1=1.2, gift2=1.1, gift3=1.05, gift4=1.2, cane=1.6, cookies=2.4, holly=1.9, sprig=1.6, flakes=.9, sillsnow=.8, sleigh=1.5, hearth=1.0, mantelfir=1.1, candles1=1.9, candles2=1.7, candles3=2.0, candles4=1.7, candles5=1.8, lantern=1.6, logs=1.1, plaidpillow=1.3, blanket=1.0, novel=1.4, winlights=1.2, curtainL=.85, curtainR=.85, shell=.46, floor=.55),
+    gloss=dict(candles1=.22, candles2=.10, candles3=.45, candles4=.20, candles5=.20, lantern=.30, hearth=.08, tea=.40, flower=.12, tree=.10, treestar=.9, garland=.22, wreath=.14, cookies=.18, cane=.35, gift1=.16, gift2=.16, gift3=.16, gift4=.16, sleigh=.2))
+# mỗi dịp lễ có phòng riêng nằm trong một tệp phong_<tên>.py, nạp thẳng vào đây nên dùng được mọi khối dựng ở trên
+for _f in sorted(q for q in os.listdir(os.path.dirname(os.path.abspath(__file__))) if q.startswith('phong_') and q.endswith('.py')):
+    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), _f); exec(compile(open(_p, encoding='utf-8').read(), _p, 'exec'), globals())
 def build(which=''):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     global C; C = bpy.context; _M.clear(); FAIRY.clear(); BOOK.clear(); PIVOT.clear(); DECAL.clear()
-    shell(); window(); bench(); cat(); plant(); board(); clock(); calendar(); cork(); on_desk(desk()); stool(); piggy(cabinet()); shelf(); backpack(); bits(); fairy(); decals()
+    [q.clear() for q in (GLOW, FLAME, FIRE, STEAM, DISCO, FIZZ)]; wear(FEST[which].get('skin') if which else None)
+    shell(); window(); bench(); cat(); plant(); board(); clock(); calendar(); cork(); on_desk(desk()); stool(); piggy(K('stand', cabinet)()); shelf(); backpack(); bits(); fairy(); decals()
     if which: FEST[which]['build'](); [bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True) for n in FEST[which]['hide'] if n in bpy.data.objects]
 
 DECAL = {}
@@ -772,8 +953,12 @@ def gobo():
     o = grp('TMP_gobo', P, SUNC, (0, R(15), 0), wn=False); o.visible_camera = False; return o
 SUND = (.60, .62, -.43); SUNC = (2.02-.60*4.2/.62, -4.2, 2.08+.43*4.2/.62)
 def lights(mode):
+    """dựng đèn cho một lớp; áo của dịp lễ có thể thêm nguồn sáng riêng (nến, lò sưởi)"""
+    light_mode(mode)
+    if K('lights'): K('lights')(mode)
+def light_mode(mode):
     for o in [o for o in bpy.data.objects if o.name.startswith('TMP_')]: bpy.data.objects.remove(o, do_unlink=True)
-    if mode == 'evening': lights('night'); light('POINT', LAMP, (0, 0, 0), 34, (1, .68, .34), .05); [light('POINT', (f[0], -.16, f[2]), (0, 0, 0), 1.5, (1, .72, .40), .03) for f in FAIRY[::2]]; return
+    if mode == 'evening': light_mode('night'); light('POINT', LAMP, (0, 0, 0), 34, (1, .68, .34), .05); [light('POINT', (f[0], -.16, f[2]), (0, 0, 0), 1.5, (1, .72, .40), .03) for f in FAIRY[::2]]; return
     for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
     w = bpy.data.worlds.new('w'); C.scene.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
     def world(c, s): bg.inputs[0].default_value = (*c, 1); bg.inputs[1].default_value = s
@@ -788,7 +973,8 @@ def lights(mode):
         k = light('AREA', (3.4, -6.5, 5.5), (0, 0, 0), 46, (.46, .52, 1), 4, 3); look(k, (0, -.5, 1))
     elif mode == 'lamp':
         world((0, 0, 0), 0); light('POINT', LAMP, (0, 0, 0), 34, (1, .68, .34), .05)
-        for i in range(0, 16, 2): light('POINT', (FAIRY[i][0], -.16, FAIRY[i][2]), (0, 0, 0), 1.5, (1, .72, .40), .03)
+        dp, en = K('fairylight', (.16, 1.5))
+        for i in range(0, 16, 2): light('POINT', (FAIRY[i][0], -dp, FAIRY[i][2]), (0, 0, 0), en, (1, .72, .40), .03)
     elif mode == 'flash':
         world((0, 0, 0), 0); light('AREA', (WX, .30, WZ+WH/2), (R(-90), 0, 0), 120, (1, 1, 1), WW, WH)
 def camera(aspect, cx=0, width=W-.55, el=9.5, yaw=0, tz=1.62, fov=21):
@@ -804,7 +990,7 @@ if __name__ == '__main__' and '--' in sys.argv and sys.argv[sys.argv.index('--')
     # xem thử đúng như web sẽ trộn: preview OUT_PREFIX lớp1,lớp2 W H SPP [width= tz= el= cx= yaw= set=]  -> OUT_PREFIX.<lớp>.npy (tuyến tính)
     import numpy as np
     a = sys.argv[sys.argv.index('--')+2:]; out, modes = a[0], a[1].split(','); w, h, spp = int(a[2]), int(a[3]), int(a[4]); ex = dict(q.split('=') for q in a[5:] if '=' in q); st = ex.pop('set', '')
-    build(st); engine(spp); s = C.scene; s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'; camera(w/h, **{k: float(v) for k, v in ex.items()})
+    build(st); [setattr(bpy.data.objects[n], 'hide_render', True) for n in (FEST[st].get('alt', {}) if st else {}) if n in bpy.data.objects]; engine(spp); s = C.scene; s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'; camera(w/h, **{k: float(v) for k, v in ex.items()})
     for m in modes:
         lights(m); s.render.filepath = out+'.exr'; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(out+'.exr'); px = np.empty(w*h*4, np.float32); im.pixels.foreach_get(px); np.save('%s.%s.npy' % (out, m), px.reshape(h, w, 4)[::-1, :, :3].astype(np.float16)); bpy.data.images.remove(im)
     print('OK', out, modes)

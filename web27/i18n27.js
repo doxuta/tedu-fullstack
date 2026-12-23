@@ -37,7 +37,10 @@ I18N_RX.unshift(
 );
 /* ---------- 15. CÁC CÂU CÒN SÓT của cả hai giao diện ---------- */
 Object.assign(I18N,{
+'Năm':['Year','년도'],'Năm mới':['New Year','새해'],'Chúc một năm thật nhiều học trò ngoan':['Here is to a year of lovely students','좋은 학생들과 함께하는 한 해 되세요'],'Quả cầu gương':['Mirror ball','미러볼'],'Bấm để đổi màu đèn':['Click to change the light colours','눌러서 조명 색 바꾸기'],
+'Kính thiên văn':['Telescope','망원경'],'Bấm để ngắm pháo hoa':['Click to watch the fireworks','눌러서 불꽃놀이 보기'],'Bánh kem năm mới':['New Year cake','새해 케이크'],'Bấm để đốt pháo bông':['Click to light the sparklers','눌러서 스파클러 켜기'],'Nước táo sủi bọt':['Sparkling apple juice','스파클링 사과주스'],'Cụng ly mừng một năm dạy tốt':['A toast to a good teaching year','좋은 수업을 위한 건배'],
 'đã lưu, đang sửa':['saved, editing','저장됨, 수정 중'],'Cây thông':['Christmas tree','크리스마스트리'],'Rung một cái cho tuyết rơi':['Shake it for a little snow','흔들면 눈이 내려요'],'Hoa trạng nguyên':['Poinsettia','포인세티아'],'Chúc học trò nào cũng đỗ đầu':['In Vietnamese it is named after the top scholar','베트남어로 ‘장원 급제’라는 이름의 꽃'],'Quà của Quỳnh':['Quỳnh’s present','Quỳnh의 선물'],'Bấm để mở thiệp':['Click to open the card','눌러서 카드 열기'],
+'Lò sưởi':['Fireplace','벽난로'],'Bấm để thêm củi':['Click to add a log','눌러서 장작 넣기'],'Nến':['Candles','촛불'],'Đèn lồng':['Lantern','랜턴'],'Bấm để thổi, lát sau nến tự cháy lại':['Click to blow it out, it relights itself','눌러서 끄면 잠시 뒤 다시 켜져요'],'Ca cao nóng':['Hot cocoa','핫초코'],'Giảng bài xong rồi uống':['For after class','수업 끝나고 한 잔'],'Nằm sưởi cạnh lò':['Napping by the fire','난로 옆에서 낮잠 중'],
 /* dữ liệu của người dùng trùng với chữ mẫu trong ô nhập thì để nguyên, không thêm "e.g." */
 '9A1 – THCS Lê Quý Đôn':['9A1 – THCS Lê Quý Đôn','9A1 – THCS Lê Quý Đôn'],'Chị Lan (mẹ)':['Chị Lan (mẹ)','Chị Lan (mẹ)'],'Nguyễn Văn A':['Nguyễn Văn A','Nguyễn Văn A'],'Est. 2026 · Sổ dạy học':['Est. 2026 · Notebook','Est. 2026 · 수업 장부'],
 'Góc dạy học':['Teaching corner','수업 공간'],'Điểm danh ca này ngay':['Take attendance for this class','이 수업 출석 체크'],'Xem / sửa điểm danh hôm nay':["View or edit today's attendance",'오늘 출석 보기·수정'],
@@ -60,6 +63,7 @@ Object.assign(I18N,{
 'chưa điểm danh':['not recorded','미기록'],'hôm nay, chưa điểm danh':['today, not recorded','오늘, 미기록'],'sắp tới':['upcoming','예정'],'Thanh chính':['Main bar','기본 메뉴'],'Các tính năng':['Features','기능']
 });
 I18N_RX.unshift(
+[/^Còn (\d+) ngày nữa$/,'$1 days to go','$1일 남음'],
 [/^Xem tất cả \((\d+)\) →$/,'See all ($1) →','모두 보기 ($1) →'],[/^(\d+) buổi chưa lập phiếu · (\d+) buổi chờ thu$/,'$1 not billed · $2 awaiting payment','미청구 $1회 · 수금 대기 $2회'],
 [/^Có mặt (\d+) · Muộn (\d+) · Vắng CP (\d+) · Vắng KP (\d+)$/,'Present $1 · Late $2 · Excused $3 · Absent $4','출석 $1 · 지각 $2 · 사유 결석 $3 · 무단 결석 $4'],
 [/^buổi · (.+)$/,'sessions · $1','회 · $1'],[/^(\d+) phiếu đã in, chưa nhận tiền$/,'$1 printed, not paid yet','인쇄됨, 미납 $1건'],[/^(.+₫)\/buổi ·$/,'$1/session ·','$1/회 ·'],
