@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;overflow:hidden"><iframe id="f" style="border:0;display:block"></iframe><pre id="o" style="position:fixed;left:0;bottom:0;background:#fff;color:#c00;font:12px monospace;margin:0;z-index:9"></pre><script>
+/* ?f=tệp&w=&h=&act=js : so bản cũ và bản ghép ở chế độ 2026 */
+const q=new URLSearchParams(location.search),f=document.getElementById('f'),o=document.getElementById('o');f.style.width=(q.get('w')||1440)+'px';f.style.height=(q.get('h')||900)+'px';f.src='../../'+q.get('f');
+f.onload=()=>{const W=f.contentWindow,d=W.document;W.addEventListener('error',e=>o.textContent+='ERR '+e.message+' @'+e.lineno+'\n');W.Math.random=()=>.5;const st=d.createElement('style');st.textContent='#holBar{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}#hol-fx,.hol-fx,canvas{visibility:hidden!important}';d.head.appendChild(st);if(q.get('act'))setTimeout(()=>{try{W.eval(q.get('act'))}catch(e){o.textContent+='ACT '+e.message}},1200);};
+</script></body>

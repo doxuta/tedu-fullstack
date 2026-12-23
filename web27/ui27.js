@@ -212,10 +212,15 @@ function hint27(){
 }
 /* chữ viết tay tiếng Hàn chỉ tải khi cần */
 let ko27=0;
-function koFont27(){ if(LANG!=='ko'||ko27)return; ko27=1; const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap'; l.onload=()=>document.fonts.load('700 60px "Gaegu"','가르치기만 하세요 장부는 맡을게요').then(()=>{Chalk27.key='';Show27.drawn='';roomSync27();Room27.wake();}).catch(()=>0); document.head.appendChild(l); }
+function koFont27(){ if(LANG!=='ko'||ko27)return; ko27=1; const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap'; l.onload=()=>document.fonts.load('700 60px "Gaegu"','가르치기만 하세요 장부는 맡을게요').then(redo27).catch(()=>0); document.head.appendChild(l); }
+/* Chữ trên đồ vật vẽ bằng canvas nên phải chờ phông. Phông về muộn thì vẽ lại mọi thứ, không để lẫn nét chữ của phông khác. */
+const FT27='ĂÂĐÊÔƠƯăâđêôơưàáãèéìíòóùúýạảấầẩẫậắằẳẵặẹẻẽếềểễệỉĩịọỏốồổỗộớờởỡợụủũứừửữựỳỵỷỹ₫ ABCabc0123';
+let fontV27=0, fontT27=0;
+const fontOk27=()=>{const f=document.fonts;if(!f||!f.check)return true;let n=0;f.forEach(x=>{if(/Playpen Sans/.test(x.family))n++;});return n>0&&f.check('700 40px "Playpen Sans"',FT27);};
+function redo27(){clearTimeout(fontT27);fontT27=setTimeout(()=>{fontV27++;icSig27='';roomSync27();Show27.drawn='';if(Room27.S.ok)Room27.wake();},40);}
 function bootRoom27(){
   Room27.S.labels=roomLabel27; Room27.S.on={can:k=>!!PICK27[k],pick:pickRoom27};
-  const f=document.fonts; if(f&&f.load)Promise.all(['600 40px "Playpen Sans"','700 40px "Playpen Sans"','500 40px "Playpen Sans"','700 40px "Google Sans Flex"'].map(q=>f.load(q,'Thứ Tư ậẫ₫ 0123').catch(()=>0))).then(()=>roomSync27());
+  const f=document.fonts, lk=document.getElementById('ft27'); if(f&&f.load){const want=()=>Promise.all(['600 40px "Playpen Sans"','700 40px "Playpen Sans"','500 40px "Playpen Sans"','700 40px "Google Sans Flex"'].map(q=>f.load(q,FT27).catch(()=>0))).then(redo27);want();if(lk)lk.addEventListener('load',want);if(f.addEventListener)f.addEventListener('loadingdone',redo27);}
   koFont27(); Room27.load(A27).then(ok=>{ if(!ok)return; room27(); Room27.S.mood.dark=Room27.S.moodG.dark; Room27.S.mood.lamp=Room27.S.moodG.lamp; roomSync27(); stage27(); if(!landOn27()&&!$27('#gateRoot .gate')){Room27.intro();if(cur==='dash')hint27();} if(FEST27)fest27(FEST27.key,FEST27.date); });
 }
 
@@ -588,8 +593,12 @@ if(UI27)(function(){
     /* lời nhận xét dài phải đọc được hết, nên ô nhập cao ba dòng */
     const v=document.getElementById('slipPrev'), old=v&&$27('input.inp',v.closest('.modal')); if(old){const t=document.createElement('textarea');t.className='inp';t.rows=3;t.value=old.value;t.setAttribute('oninput',old.getAttribute('oninput'));t.placeholder='VD: Em tiến bộ nhiều ở phần hình học';t.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});old.replaceWith(t);}
     fitSlip27(); }; payNoteInput=function(a,b){_note(a,b);fitSlip27();}; addEventListener('resize',fitSlip27); countUp=function(){};
+  /* nhãn cho trình đọc màn hình cũng đổi theo ngôn ngữ */
+  const aria27=r=>$$27('[aria-label]',r||document.body).forEach(e=>{const c=e.getAttribute('aria-label');if(e.__viA===undefined||(c!==e.__enA&&c!==e.__viA))e.__viA=c;const v=LANG==='vi'?e.__viA:tTxt(e.__viA);e.__enA=v;if(v!==c)e.setAttribute('aria-label',v);});
   let lastPage='';
   render=function(p){ const same=p===lastPage; lastPage=p; if(!same)enter27(); _render(p); enh27(document.getElementById('page-'+p)); placeRoom27(p); roomSync27(); glide27(); tabs27(); };
+  /* mở điểm danh từ một ca học: hàm cũ tự đổi trang, không qua render, nên món đồ 3D và thanh chọn phải được gọi theo */
+  const _goto=gotoAtt; gotoAtt=function(d,c){ const same=cur==='att'; _goto(d,c); lastPage='att'; if(!same)enter27(); enh27(document.getElementById('page-att')); placeRoom27('att'); roomSync27(); glide27(); tabs27(); };
   /* điểm trong tin nhắn gửi phụ huynh cũng viết 7,25 */
   const dec=f=>function(){return f.apply(this,arguments).replace(/(\d)\.(\d{1,2})(?!\d)/g,'$1,$2');}; msgReport=dec(msgReport); msgProgress=dec(msgProgress);
   /* đổi trạng thái một em: nền màu trượt sang nút mới thay vì nhảy */
@@ -616,7 +625,7 @@ if(UI27)(function(){
     if(e.key==='Escape')menu27(false);
     if(e.key==='Tab'){const m=$27('#confirm2 .confirm-box')||$27('#modalRoot .modal');if(!m)return;const f=$$27('a[href],button,input,select,textarea,[tabindex]',m).filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(!m.contains(document.activeElement)){e.preventDefault();a.focus();}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
   });
-  translateDOM=function(r){_tr(r);relabel27();}; const _lang=setLang; setLang=function(l){_lang(l);koFont27();roomSync27();if(ldOn27){Show27.drawn='';Room27.wake();}};
+  translateDOM=function(r){_tr(r);aria27(r);relabel27();}; const _lang=setLang; setLang=function(l){_lang(l);koFont27();roomSync27();if(ldOn27){Show27.drawn='';Room27.wake();}};
   applyDark=function(on,a){_dark(on,a);const mt=$27('meta[name="theme-color"]');if(mt)mt.setAttribute('content',on?'#0C0E13':'#F1F3F7');room27();};
   toggleDark=function(){const on=!document.body.classList.contains('dark');try{localStorage.setItem('tedu_dark',on?'1':'0');}catch(e){} const f=()=>applyDark(on,false);
     if(document.startViewTransition&&!RM27()){const h=document.documentElement;h.classList.add('dk27');h.style.setProperty('--dx',(ptr27.x||innerWidth/2)+'px');h.style.setProperty('--dyy',(ptr27.y||innerHeight/2)+'px');document.startViewTransition(f).finished.catch(()=>{}).then(()=>h.classList.remove('dk27'));}else f();
@@ -637,6 +646,8 @@ if(UI27)(function(){
   const _gate=showGate; showGate=function(k,x){_gate(k,x);gate27=k||'';const g=$27('#gateRoot .gate');if(g&&k!=='loading')g.classList.add('board27');stage27();};
   {const g=$27('#gateRoot .gate');if(g&&!/gate-spin|Đang/.test(g.textContent+g.innerHTML))g.classList.add('board27');else if(g)gate27='loading';}
   const _demo=enterDemo; enterDemo=function(){if($27('#gateRoot .gate.r3d')&&!Show27.busy)Show27.leave(_demo);else _demo();};
+  /* ?chao: mở thẳng trang chào mừng, kể cả khi đang xem trước một ngày lễ */
+  if(/[?&]chao\b/.test(location.search))setTimeout(()=>{showGate(null);showLanding();},80);
   shell27(); Tip27.init(); room27(); setInterval(room27,300000); dayTick27(); setInterval(dayTick27,20000); bootRoom27();
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rm-nav button');if(b)pickRoom27(b.dataset.k);});
 })();

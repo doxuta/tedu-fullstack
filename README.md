@@ -29,7 +29,7 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 
 ## Giao diện 2027
 
-**Trang chào mừng là một sân khấu.** Phòng tối, đèn rọi. Cuộn tới tính năng nào thì chùm đèn quét sang đúng món đồ đó, và món đồ tự diễn việc của nó: bút chì tích tên trong sổ, lịch lật tới hôm nay, phiếu học phí đóng dấu, đường điểm tự vẽ, máy tính trả lời.
+**Trang chào mừng là một sân khấu.** Phòng tối, đèn rọi. Cuộn tới tính năng nào thì chùm đèn quét sang đúng món đồ đó, và món đồ tự diễn việc của nó: bút chì tích tên trong sổ, lịch lật tới hôm nay, phiếu học phí đóng dấu, đường điểm tự vẽ, máy tính trả lời. Mọi thứ trên sân khấu lấy từ đúng cuốn sổ mẫu của bản demo, nên bấm thử là gặp lại đúng lớp, đúng em, đúng số tiền vừa xem.
 
 | ![Đèn rọi vào sổ điểm danh](docs/screenshots/2027-spotlight-attendance.jpg) | ![Đèn rọi vào heo đất và phiếu học phí](docs/screenshots/2027-spotlight-fees.jpg) |
 |---|---|
@@ -47,7 +47,7 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 
 Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng thành từng lớp rồi trộn lại bằng một máy vẽ WebGL2 tự viết, không dùng thư viện. Đèn rọi có bóng đổ thật. Máy yếu thì tự hạ độ nét, máy không có WebGL2 thì app vẫn chạy đủ, chỉ không có phòng 3D. Cách dựng lại và cách thêm một ngày lễ nằm ở [web27/README.md](web27/README.md).
 
-Giao diện này tự bật từ 27/12/2026. Xem trước bằng `?ui=2027`, xem lại giao diện cũ bằng `?ui=2026`.
+Giao diện này tự bật từ 27/12/2026. Xem trước bằng `?ui=2027`, thêm `&preview=newyear` để thấy đồ trang trí Năm mới, thêm `&chao` để đứng ở trang chào mừng. Xem lại giao diện cũ bằng `?ui=2026`.
 
 ---
 

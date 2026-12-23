@@ -9,12 +9,14 @@ web27/
 ├── landing27.js    trang chào mừng: đèn rọi theo từng tính năng, nội dung diễn trên vật thật
 ├── ui27.js         các trang trong app: căn phòng, thẻ, hộp thoại, biểu đồ, tìm nhanh, ngày lễ
 ├── ui27.css  landing27.html  i18n27.js  slip27.css  ui/
+├── test/           các trang thử, mở qua máy chủ 8899
 └── room/           mô hình 3D dựng hoàn toàn bằng code trong Blender
     ├── room.py     dựng đồ vật và ánh sáng
     ├── bake.py     nướng ánh sáng (Cycles)
     ├── pack.py     đóng gói cho web
     ├── ui.py       vẽ khung bảng xanh, dây cờ, heo đất cho phiếu học phí
-    └── land.png    bờ biển cho quả địa cầu (Natural Earth 1:110m, phạm vi công cộng)
+    ├── land.png    bờ biển cho quả địa cầu (Natural Earth 1:110m, phạm vi công cộng)
+    └── base/       phòng gốc đã dựng (base.blend, state.json), chỉ nằm trên máy, không đưa lên git
 ```
 
 Kết quả nướng nằm ở `assets27/`, phải đưa lên cùng chỗ với tệp HTML.
@@ -26,7 +28,9 @@ cd web27 && python3 build.py ../TEdu-27.html      # bản thử, không đụng 
 cd .. && python3 -m http.server 8899
 ```
 
-Mở `http://localhost:8899/TEdu-27.html?ui=2027&preview=newyear`. `ui=2026` là giao diện cũ, `preview=<dịp>` xem trước một ngày lễ. Khi ưng thì `python3 build.py` (không tham số) ghép vào tệp chính.
+Mở `http://localhost:8899/TEdu-27.html?ui=2027&preview=newyear`. `ui=2026` là giao diện cũ, `preview=<dịp>` xem trước một ngày lễ, thêm `&chao` thì mở thẳng trang chào mừng của dịp đó. Khi ưng thì `python3 build.py` (không tham số) ghép vào tệp chính.
+
+Trong `test/` có bốn trang soi nhanh: `chao-mung.html` (từng chặng của trang chào mừng), `trong-app.html` (các trang trong app, hộp thoại, điện thoại), `gia-ngay.html` (giả ngày giờ để thử lịch bật tắt ngày lễ), `so-ban-cu.html` (đặt bản mới cạnh bản đang chạy để so).
 
 ## Dựng lại căn phòng
 
@@ -40,6 +44,8 @@ blender -b -P bake.py -- fest icons $B 768 288
 blender -b -P bake.py -- fest newyear $B 1024 288
 python3 pack.py $B ../../assets27 base icons newyear
 ```
+
+Chỉ thêm một ngày lễ thì khỏi nướng lại phòng: chép `room/base/base.blend` và `room/base/state.json` vào `$B` rồi chạy thẳng bước `fest`. Hai tệp này phải đi cùng bộ `assets27/base-*` đang dùng, nướng lại phòng gốc thì nhớ chép bản mới vào `room/base/`.
 
 Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn, `flash` pháo hoa. Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
 

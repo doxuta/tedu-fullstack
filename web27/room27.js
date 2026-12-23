@@ -29,7 +29,7 @@ precision highp float;precision highp sampler2D;precision highp sampler2DShadow;
 in vec3 vP,vW,vN,vC;centroid in vec2 vU;out vec4 o;
 uniform sampler2D tA,tS,tN,tL,tF,tD0,tD1,tO,tC;uniform sampler2DShadow tZ;uniform vec3 cA,cS,cN,cL,cF,uTint,uEye,uKey,uE0,uE1,uEw,uMetal,uAt;uniform float uHot,uGloss,uExp,uT,uPen;
 uniform int uND,uKind;uniform float uRev,uDk;uniform vec3 dO[2],dU[2],dV[2];uniform vec4 dR[2];uniform vec2 dE[2];uniform vec4 uLamp;uniform vec4 uBulb[16];uniform vec3 uBulbC[16];
-uniform vec4 uSp,uSd,uSc;uniform mat4 uLP;
+uniform vec4 uSp,uSd,uSc;uniform mat4 uLP;uniform int uTap;
 ${TONE}
 const vec3 LW=vec3(.2126,.7152,.0722);
 /* phòng phản chiếu: trần sáng, sàn ấm, ô cửa sổ có nan — để bóng bay, heo đất, cúp vàng bóng như thật */
@@ -39,8 +39,8 @@ vec3 env(vec3 d){float t=d.y*.5+.5;vec3 c=mix(uE0,uE1,smoothstep(.15,.92,t))*(1.
 /* đèn rọi sân khấu: chùm nón, rìa mềm, bóng đổ thật (đọc từ bản đồ độ sâu nhìn từ ngọn đèn) */
 float spot(vec3 N,vec3 d,float r){float cn=smoothstep(uSd.w,uSc.w,dot(-d,uSd.xyz)),nl=max(dot(N,d),0.);if(cn*nl<=0.)return 0.;
  vec4 q=uLP*vec4(vW+N*.012,1.);vec3 p=q.xyz/q.w*.5+.5;float sh=0.,a=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
- for(int i=0;i<20;i++){float k=(float(i)+.5)/20.;sh+=texture(tZ,vec3(p.xy+sqrt(k)*uPen*vec2(cos(a),sin(a)),p.z-.0008));a+=2.39996;}
- return cn*nl*sh/20.*uSp.w/(r*r);}
+ for(int i=0;i<20;i++){if(i>=uTap)break;float k=(float(i)+.5)/float(uTap);sh+=texture(tZ,vec3(p.xy+sqrt(k)*uPen*vec2(cos(a),sin(a)),p.z-.0008));a+=2.39996;}
+ return cn*nl*sh/float(uTap)*uSp.w/(r*r);}
 void main(){
  float oc=texture(tO,vU).r*2.;vec3 a=texture(tA,vU).rgb*cA*oc,s=texture(tS,vU).rgb*cS,n=texture(tN,vU).rgb*cN*mix(1.,oc,.7),l=texture(tL,vU).rgb*cL,f=texture(tF,vU).rgb*cF;
  vec3 N=normalize(vN),V=normalize(uEye-vW),K=vec3(0.),D=vec3(0.);float nv=max(dot(N,V),0.),sp=0.;
@@ -266,7 +266,7 @@ F.draw=()=>{
   const f=new Float32Array(40),c=new Float32Array(30);S.fw.slice(0,10).forEach((w,i)=>{f.set([w.x,w.y,w.t,w.a],i*4);c.set(w.c,i*3);});g.uniform4fv(u.uFw,f);g.uniform3fv(u.uFc,c);g.drawArrays(g.TRIANGLE_STRIP,0,4);}
  else if(!S.noShade){const o=F.box(S.view),wl=o.lo[2]<.03&&o.lo[1]>1.2;g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);const u=P.b.u;g.useProgram(P.b.p);g.bindVertexArray(S.qvao);g.uniformMatrix4fv(u.uVP,false,S.VP);const y=o.lo[1]-(wl?(o.hi[1]-o.lo[1])*.10:.004);g.uniform4f(u.uC,(o.lo[0]+o.hi[0])/2,y,(o.lo[2]+o.hi[2])/2,0);g.uniform2f(u.uR,(o.hi[0]-o.lo[0])*.70,Math.max(.10,(o.hi[2]-o.lo[2])*.85));g.uniform4f(u.uCol,.09,.12,.28,S.mood.dark>.5?.55:.20);g.drawArrays(g.TRIANGLE_STRIP,0,4);g.enable(g.DEPTH_TEST);g.disable(g.BLEND);}
  const u=P.m.u;g.useProgram(P.m.p);[u.tA,u.tS,u.tN,u.tL,u.tF,u.tD0,u.tD1,u.tO,u.tC,u.tZ].forEach((q,i)=>g.uniform1i(q,i));
- if(S.SL){const c=S.spot,q=S.SL;g.uniform4f(u.uSp,c.from[0],c.from[1],c.from[2],c.k*q.d*q.d);g.uniform4f(u.uSd,q.z[0],q.z[1],q.z[2],Math.cos(c.ang));g.uniform4f(u.uSc,c.col[0],c.col[1],c.col[2],Math.cos(c.ang*.80));g.uniform3fv(u.uAt,c.at);g.uniform1f(u.uPen,.0042);g.uniformMatrix4fv(u.uLP,false,q.LP);g.activeTexture(g.TEXTURE9);g.bindTexture(g.TEXTURE_2D,S.zb.t);}else g.uniform4f(u.uSp,0,0,0,0);
+ if(S.SL){const c=S.spot,q=S.SL;g.uniform4f(u.uSp,c.from[0],c.from[1],c.from[2],c.k*q.d*q.d);g.uniform4f(u.uSd,q.z[0],q.z[1],q.z[2],Math.cos(c.ang));g.uniform4f(u.uSc,c.col[0],c.col[1],c.col[2],Math.cos(c.ang*.80));g.uniform3fv(u.uAt,c.at);g.uniform1f(u.uPen,.0042);g.uniform1i(u.uTap,(S.dk||1)<.7?8:20);g.uniformMatrix4fv(u.uLP,false,q.LP);g.activeTexture(g.TEXTURE9);g.bindTexture(g.TEXTURE_2D,S.zb.t);}else g.uniform4f(u.uSp,0,0,0,0);
  g.uniformMatrix4fv(u.uVP,false,S.VP);g.uniform1f(u.uT,S.T);g.uniform1f(u.uS,S.meta.scale);g.uniform3fv(u.uEye,S.eye);g.uniform3fv(u.uKey,norm([-.52,.66,.62]));g.uniform1f(u.uExp,room?1.08:1.12);g.uniform1f(u.uDk,room?L.dk:0);
  const obj=!room,A=obj?S.meta.sc.amb*mixv(1,.74,S.mood.dark):0,Z=[0,0,0];g.uniform3fv(u.cA,obj?[A,A,A]:L.A);g.uniform3fv(u.cS,obj?Z:L.S);g.uniform3fv(u.cN,obj?Z:L.N);g.uniform3fv(u.cL,obj?Z:L.L);g.uniform3fv(u.cF,obj?Z:L.F);
  g.uniform3fv(u.uE0,obj?[.42,.34,.30]:L.E0);g.uniform3fv(u.uE1,obj?[.95,.97,1.04]:L.E1);g.uniform3fv(u.uEw,obj?[3.2,3.2,3.1]:L.Ew);
@@ -309,7 +309,7 @@ F.tick=t=>{
  if(S.rev<1){S.rev=Math.min(1,S.rev+dt/1.9);busy=1;}
  if(S.spinV){S.spin=(S.spin||0)+S.spinV*dt;S.spinV*=Math.exp(-dt*1.15);if(S.spinV<.05)S.spinV=0;busy=1;}
  if(F.poses())busy=1;
- if(!calm&&S.last0){const e=t-S.last0;if(e<120){S.ema=(S.ema||16)*.94+e*.06;S.emaN=(S.emaN||0)+1;if(S.emaN>50&&S.ema>26&&(S.dk||1)>.55){S.dk=(S.dk||1)*.8;S.emaN=0;S.ema=16;S.W=0;F.layout();}}}S.last0=t;
+ if(!calm&&S.last0){const e=t-S.last0;if(e<500){S.ema=(S.ema||16)*.94+Math.min(e,140)*.06;S.emaN=(S.emaN||0)+1;if(S.emaN>(S.ema>60?14:45)&&S.ema>26&&(S.dk||1)>.5){S.dk=(S.dk||1)*.8;S.emaN=0;S.ema=16;S.W=0;F.layout();}}}S.last0=t;
  F.live();F.light();F.vp();F.draw();F.label();
  if(busy)S.idle=t;requestAnimationFrame(F.tick);};
 /* giấy vụn, cánh hoa, tim… rơi trong phòng */
@@ -377,7 +377,7 @@ return {
 /* ================================================================
    Nét vẽ trên từng món đồ. Tất cả lấy từ sổ của người dùng.
    ================================================================ */
-const HAND27='"Playpen Sans","Gaegu","Google Sans Flex",cursive', SANS27='"Google Sans Flex","Be Vietnam Pro",sans-serif';
+const HAND27='"Playpen Sans","Gaegu","Google Sans Flex",ui-rounded,system-ui,sans-serif', SANS27='"Google Sans Flex","Be Vietnam Pro",system-ui,sans-serif';
 function fitText27(x,t,max,size,wt,fam,min){let s=size;do{x.font=wt+' '+s+'px '+fam;if(x.measureText(t).width<=max)return t;s-=1;}while(s>(min||size*.72));while(t.length>2&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trim()+'…';}
 const Paint27={
  /* dây cờ chữ phía trên bảng (đồ trang trí ngày lễ) */
