@@ -33,3 +33,7 @@ Tuyết rơi và hoạ tiết ô số liệu là ảnh chụp qua kính hiển v
 [785](https://commons.wikimedia.org/wiki/File:Bentley_Snowflake_785.jpg).
 
 Lớp tuyết đọng trên mép thẻ và hạt tuyết tròn được tạo bằng mã, không lấy từ nguồn nào.
+
+## Nhạc
+
+Hộp nhạc trong thiệp Noel chơi giai điệu *Stille Nacht* (Franz Xaver Gruber, 1818, public domain), tổng hợp bằng mã ngay trong trình duyệt, không dùng bản thu nào.
