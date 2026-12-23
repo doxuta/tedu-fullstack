@@ -37,3 +37,9 @@ Lớp tuyết đọng trên mép thẻ và hạt tuyết tròn được tạo b�
 ## Nhạc
 
 Hộp nhạc trong thiệp Noel chơi giai điệu *Stille Nacht* (Franz Xaver Gruber, 1818, public domain), tổng hợp bằng mã ngay trong trình duyệt, không dùng bản thu nào.
+
+## Trích dẫn trong thiệp
+
+Hai câu trích được đối chiếu với nguyên văn rồi dịch lại, cả hai sách đều thuộc phạm vi công cộng:
+Charles Dickens, [*A Christmas Carol*](https://www.gutenberg.org/cache/epub/46/pg46-images.html), 1843;
+George Eliot, [*Middlemarch*, Finale](https://standardebooks.org/ebooks/george-eliot/middlemarch/text/epilogue), 1872.
