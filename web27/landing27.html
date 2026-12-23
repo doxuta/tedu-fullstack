@@ -1,0 +1,54 @@
+<section id="land27" class="ld" style="display:none">
+  <div class="ld-stage"><div class="ld-cv" id="ldCv"></div><div class="ld-veil" aria-hidden="true"></div></div>
+  <header class="ld-top">
+    <a class="ld-brand" onclick="scrollTo({top:0,behavior:'smooth'})"><span class="logo-badge"></span><b>TEdu</b></a>
+    <div class="lang-row"><span class="lang-btn" data-l="vi" onclick="setLang('vi')">VI</span><span class="lang-btn" data-l="en" onclick="setLang('en')">EN</span><span class="lang-btn" data-l="ko" onclick="setLang('ko')">한국어</span></div>
+    <button type="button" class="btn btn-pri btn-sm" onclick="Show27.leave(enterApp)">Vào sổ của tôi</button>
+  </header>
+  <nav class="ld-nav" aria-label="Các tính năng">
+    <button type="button" data-go="1"><i style="background-image:var(--i-notebook)"></i><span>Điểm danh</span></button>
+    <button type="button" data-go="2"><i style="background-image:var(--i-calendar)"></i><span>Thời khoá biểu</span></button>
+    <button type="button" data-go="3"><i style="background-image:var(--i-piggy)"></i><span>Học phí</span></button>
+    <button type="button" data-go="4"><i style="background-image:var(--i-paper)"></i><span>Điểm kiểm tra</span></button>
+    <button type="button" data-go="5"><i style="background-image:var(--i-laptop)"></i><span>Trợ lý AI</span></button>
+  </nav>
+  <div class="ld-body">
+    <section class="ld-s ld-hero" data-f="0"><div class="ld-pin">
+      <h1><span>Bạn chỉ việc dạy.</span> <span>Sổ sách để TEdu lo.</span></h1>
+      <div class="ld-act"><p>Điểm danh, lịch dạy, học phí, điểm số và tin nhắn phụ huynh, gọn trong một cuốn sổ mở được trên mọi máy.</p>
+        <div class="ld-cta"><button type="button" class="btn btn-pri" onclick="Show27.leave(enterApp)">Vào sổ của tôi</button><button type="button" class="btn btn-ghost" onclick="Show27.leave(enterDemo)">Xem thử bản demo</button></div></div>
+      <button type="button" class="ld-cue" onclick="Show27.go(1)"><span>Cuộn xuống để bật từng ngọn đèn</span><i></i></button>
+    </div></section>
+    <section class="ld-s" data-f="1" style="--hl:#5FE3A8"><div class="ld-pin"><div class="ld-c">
+      <span class="ld-k"><i style="background-image:var(--i-notebook)"></i><b>Điểm danh</b></span>
+      <h2><span>Điểm danh xong trước khi học sinh</span> <em>kịp mở vở</em></h2>
+      <p>Cả lớp mặc định có mặt. Em nào muộn hay vắng thì sửa đúng em đó, bấm lưu là xong.</p>
+      <button type="button" class="ld-try" onclick="Show27.demo('att')">Điểm danh thử một lớp</button></div></div></section>
+    <section class="ld-s r" data-f="2" style="--hl:#FF8E7A"><div class="ld-pin"><div class="ld-c">
+      <span class="ld-k"><i style="background-image:var(--i-calendar)"></i><b>Thời khoá biểu</b></span>
+      <h2><span>Hôm nay dạy ai,</span> <em>nhìn lịch là biết</em></h2>
+      <p>Mỗi lớp một màu, đi theo lớp đó ở mọi trang. Có cả ngày âm, lễ Tết khỏi xếp nhầm buổi.</p>
+      <button type="button" class="ld-try" onclick="Show27.demo('tkb')">Xem thời khoá biểu mẫu</button></div></div></section>
+    <section class="ld-s" data-f="3" style="--hl:#FFA3C0"><div class="ld-pin"><div class="ld-c">
+      <span class="ld-k"><i style="background-image:var(--i-piggy)"></i><b>Học phí</b></span>
+      <h2><span>Học phí tính sẵn,</span> <em>khỏi ngại nhắc</em></h2>
+      <p>TEdu đếm từng buổi chưa thu, lập phiếu có mã QR và soạn sẵn tin nhắn lịch sự gửi phụ huynh.</p>
+      <button type="button" class="ld-try" onclick="Show27.demo('fees')">Mở sổ học phí mẫu</button></div></div></section>
+    <section class="ld-s r" data-f="4" style="--hl:#FFD24D"><div class="ld-pin"><div class="ld-c">
+      <span class="ld-k"><i style="background-image:var(--i-paper)"></i><b>Điểm kiểm tra</b></span>
+      <h2><span>Em nào đang tiến bộ, em nào</span> <em>cần kèm thêm</em></h2>
+      <p>Lưu từng bài kiểm tra, xem đường điểm của mỗi em, rồi gửi nhận xét cho phụ huynh bằng một lần bấm.</p>
+      <button type="button" class="ld-try" onclick="Show27.demo('scores')">Xem điểm lớp mẫu</button></div></div></section>
+    <section class="ld-s" data-f="5" style="--hl:#B9A6FF"><div class="ld-pin"><div class="ld-c">
+      <span class="ld-k"><i style="background-image:var(--i-laptop)"></i><b>Trợ lý AI</b></span>
+      <h2><span>Nói một câu,</span> <em>TEdu ghi vào sổ</em></h2>
+      <p>“Minh Anh vắng hôm nay”, “thu tiền Gia Bảo”, “ai chưa đóng tiền?”. Trợ lý luôn hỏi lại trước khi làm.</p>
+      <button type="button" class="ld-try" onclick="Show27.demo('ai')">Hỏi thử trợ lý</button></div></div></section>
+    <section class="ld-s ld-end" data-f="6"><div class="ld-pin">
+      <h2 class="ld-h2">Dạy xong là xong sổ sách.</h2>
+      <div class="ld-act"><p>Miễn phí. Đăng nhập bằng Google, đổi máy vẫn còn nguyên.</p>
+        <div class="ld-cta"><button type="button" class="btn btn-pri" onclick="Show27.leave(enterApp)">Mở sổ của tôi</button><button type="button" class="btn btn-ghost" onclick="Show27.leave(enterDemo)">Xem thử bản demo</button></div></div>
+      <footer>TEdu, sổ tay của người thầy tận tâm. Làm bởi <b>Matthew Doan</b>, 2026.</footer>
+    </div></section>
+  </div>
+</section>

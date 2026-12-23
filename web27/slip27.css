@@ -1,0 +1,35 @@
+/* Phiếu học phí 2027: cùng ngôn ngữ với app (bảng xanh, số to, heo đất), in trắng đen vẫn rõ */
+.slipwrap{width:430px;filter:none;font-family:'Google Sans Flex','Be Vietnam Pro',system-ui,sans-serif;color:#0E1328}
+.slipwrap .slip-scal,.slipwrap .slip-grain,.slipwrap .slip-fold,.slipwrap .slip-frame,.slipwrap .slip-pm,.slipwrap .slip-fleu,.slipwrap .slip-script,.slipwrap .slip-thanks svg{display:none!important}
+.slipwrap .slip{padding:0;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 0 0 1.5px #CBD7F8,0 26px 50px -28px rgba(30,45,130,.55)}
+.slipwrap .slip-in{padding:0 26px 24px}
+.slipwrap .slip-head{margin:0 -26px;padding:22px 150px 22px 26px;min-height:138px;text-align:left;color:#fff;background:linear-gradient(180deg,#237A60,#174F3E)}
+.slipwrap .slip-head::after{content:'';position:absolute;right:10px;bottom:2px;width:134px;height:125px;background:url(@@piggy) center/contain no-repeat}
+.slipwrap .slip-brand{font-size:15px;font-weight:700;letter-spacing:0;line-height:1.3;color:#FFE08A}
+.slipwrap .slip-title{margin-top:3px;font:780 30px/1.12 'Google Sans Flex','Be Vietnam Pro',sans-serif;letter-spacing:-.035em;color:#fff;white-space:nowrap}
+.slipwrap .slip-serial{position:static;display:inline-block;border:0;padding:0;margin:0 0 3px;font-size:13px;font-weight:600;letter-spacing:0;color:#CFE8DC}
+.slipwrap .slip-chip{margin-top:11px;padding:5px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.17)!important;color:#fff!important;font-size:13.5px;font-weight:650;letter-spacing:0;text-transform:none;white-space:normal}
+.slipwrap .slip-rows{gap:9px;margin-top:20px}
+.slipwrap .slip-row .k{font-size:14.5px;font-weight:540;color:#47517A}
+.slipwrap .slip-row .dots{border-bottom:2px dotted #B9C7F0}
+.slipwrap .slip-row .v{font-size:15px!important;font-weight:700!important;color:#0E1328}
+.slipwrap .slip-total{margin-top:20px;border:0;border-radius:22px;padding:16px 20px 17px;text-align:left;background:#FFE79C;color:#3C2700}
+.slipwrap .slip-tl{font-size:0}.slipwrap .slip-tl::before{content:'Tổng thanh toán';font-size:15px;font-weight:660;letter-spacing:0;color:#5A3F00}
+.slipwrap .slip-tv{margin-top:2px;font-size:42px;font-weight:780;letter-spacing:-.045em;line-height:1.15;color:#2A1A00}.slipwrap .slip-tv small{font-size:27px;font-weight:720}
+.slipwrap .slip-words{margin-top:3px;font-family:inherit;font-size:14.5px;font-weight:560;color:#5A3F00}
+.slipwrap .slip-stampwrap{align-items:flex-start;padding-right:12px}
+.slipwrap .slip-stamp{margin:-17px 0 0;border:4px solid #D92A1B;border-radius:14px;color:#D92A1B;padding:6px 13px;font-size:17px;font-weight:800;letter-spacing:.02em;text-shadow:none;background:#FFF3F0}.slipwrap .slip-stamp::before{display:none}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-14deg) scale(2.1)}62%{opacity:1;transform:rotate(-11deg) scale(.93)}100%{opacity:.94;transform:rotate(-11deg) scale(1)}}
+.slipwrap .slip-sec{margin-top:18px;text-align:left;font-size:0;letter-spacing:0}
+.slipwrap .slip-sec::before{font-size:15px;font-weight:700;color:#0E1328;content:'Các buổi trong phiếu này'}.slipwrap .slip-sec:has(+.slip-note)::before{content:'Nhận xét'}
+.slipwrap .slip-days{justify-content:flex-start;gap:6px;margin-top:9px}
+.slipwrap .slip-day{border:0;border-radius:10px;padding:6px 11px;font-size:14px;font-weight:700;background:#C4F2DE!important;color:#04452F!important}
+.slipwrap .slip-note{margin-top:9px;border:0;border-radius:16px;padding:12px 16px;background:#EFF3FF}
+.slipwrap .slip-note div{font-family:inherit;font-size:15px;font-weight:540;line-height:1.5;color:#0E1328}
+.slipwrap .slip-wish{font-family:inherit!important;font-size:15px!important;font-weight:620!important;color:#27304F!important;margin:18px 0 14px!important}
+.slipwrap .slip-qrwrap{margin-top:14px;padding:16px;border-radius:22px;background:#EFF3FF}
+.slipwrap .slip-qrmat{border:0;border-radius:18px;background:#fff;padding:10px;box-shadow:0 0 0 1.5px #CBD7F8}.slipwrap .slip-qrmat img{width:168px;height:168px;border-radius:9px}
+.slipwrap .slip-bank{font-size:14px;font-weight:660;letter-spacing:0;line-height:1.5;color:#27304F;text-transform:none}
+.slipwrap .slip-footer{margin-top:16px}.slipwrap .slip-thanks{font-size:14px;font-weight:560;letter-spacing:0;color:#27304F;gap:5px}.slipwrap .slip-thanks i{font:720 14px/1.4 inherit;font-family:inherit;font-style:normal}
+.slipwrap .slip-printed{display:none}
+@media print{.slipwrap .slip{box-shadow:0 0 0 1.5px #CBD7F8}}

@@ -1,15 +1,15 @@
-# TEDU ✳ — Tiệm quản lý dạy học
+# TEDU: sổ tay quản lý cho người dạy thêm
 
-> **Monorepo full-stack** cho TEdu — sổ tay quản lý của gia sư / giáo viên dạy thêm,
-> khoác áo "tiệm văn phòng phẩm Sài Gòn 1960": giấy ngà, mực sepia, triện đỏ, phiếu thu vintage.
+> **Monorepo full-stack** cho TEdu. Điểm danh, lịch dạy, học phí, điểm số và tin nhắn phụ huynh, gọn trong một cuốn sổ.
+> Trang chính là một góc dạy học 3D: mỗi món đồ trong phòng là một mục, và hiện đúng số liệu trong sổ.
 
 <p align="center">
-  <a href="https://tedu-app.netlify.app"><b>🌐 Bản chạy thật (Netlify)</b></a> ·
-  <a href="https://doxuta.github.io/tedu/?preview"><b>🎨 Demo 20 theme ngày lễ</b></a> ·
-  <a href="https://github.com/doxuta/tedu"><b>📦 Repo web một-file</b></a>
+  <a href="https://tedu-app.netlify.app/?ui=2027"><b>Bản chạy thật (Netlify)</b></a> ·
+  <a href="https://doxuta.github.io/tedu/?ui=2027&preview=newyear"><b>Xem trước giao diện Năm mới 2027</b></a> ·
+  <a href="https://github.com/doxuta/tedu"><b>Repo web một tệp</b></a>
 </p>
 
-![Trang giới thiệu TEdu](docs/screenshots/landing.png)
+![Trang chào mừng: phòng tối, đèn rọi vào bảng xanh, phấn viết tiêu đề](docs/screenshots/2027-landing.jpg)
 
 ---
 
@@ -17,12 +17,37 @@
 
 | Thư mục | Là gì | Công nghệ |
 |---|---|---|
-| **`TEdu-quan-ly-hoc-sinh.html`** | Toàn bộ web app trong **một file HTML** — mở là chạy, không cần cài gì | Vanilla JS · localStorage · IndexedDB · Firebase (tuỳ chọn) |
+| **`TEdu-quan-ly-hoc-sinh.html`** + `assets27/` | Toàn bộ web app trong **một tệp HTML**, kèm một thư mục mô hình 3D (~1,8 MB) | Vanilla JS · WebGL2 tự viết · localStorage · IndexedDB · Firebase (tuỳ chọn) |
+| **`web27/`** | Mã nguồn giao diện 2027 và căn phòng 3D dựng bằng code trong Blender | Blender Python · Cycles · WebGL2 · CSS |
 | **`server/`** | API backend tự chủ (thay thế Firebase khi muốn tự host) | TypeScript · Hono · Drizzle ORM · PostgreSQL · WebSocket |
 | **`app/`** | Ứng dụng di động / desktop đa nền tảng — **có chế độ demo chạy ngay, không cần server** | Flutter (iOS · Android · macOS · Windows · Linux) |
 
-Ba phần **độc lập** — dùng riêng từng phần đều được. Web một-file là sản phẩm chính,
+Các phần **độc lập**, dùng riêng từng phần đều được. Web một tệp là sản phẩm chính,
 server + app Flutter là phiên bản tự chủ hạ tầng.
+
+---
+
+## Giao diện 2027
+
+**Trang chào mừng là một sân khấu.** Phòng tối, đèn rọi. Cuộn tới tính năng nào thì chùm đèn quét sang đúng món đồ đó, và món đồ tự diễn việc của nó: bút chì tích tên trong sổ, lịch lật tới hôm nay, phiếu học phí đóng dấu, đường điểm tự vẽ, máy tính trả lời.
+
+| ![Đèn rọi vào sổ điểm danh](docs/screenshots/2027-spotlight-attendance.jpg) | ![Đèn rọi vào heo đất và phiếu học phí](docs/screenshots/2027-spotlight-fees.jpg) |
+|---|---|
+
+**Trang chính là một căn phòng sống.** Bảng ghi ca dạy hôm nay, lịch có ngày âm, gáy sổ đúng tên và màu từng lớp, ảnh học sinh ghim trên bảng, giá kẹp phiếu ghi số tiền chưa thu. Nắng, trăng và ánh đèn đi theo giờ thật. Rê vào món nào món đó cử động, bấm vào là mở đúng mục.
+
+![Trang chính](docs/screenshots/2027-dashboard.jpg)
+
+**Mỗi khung mang màu của món đồ nó nói tới**, và gói gọn trong một màn hình.
+
+| ![Hồ sơ học sinh](docs/screenshots/2027-profile.jpg) | ![Chế độ tối](docs/screenshots/2027-dark.jpg) |
+|---|---|
+
+![Trên điện thoại](docs/screenshots/2027-mobile.jpg)
+
+Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng thành từng lớp rồi trộn lại bằng một máy vẽ WebGL2 tự viết, không dùng thư viện. Đèn rọi có bóng đổ thật. Máy yếu thì tự hạ độ nét, máy không có WebGL2 thì app vẫn chạy đủ, chỉ không có phòng 3D. Cách dựng lại và cách thêm một ngày lễ nằm ở [web27/README.md](web27/README.md).
+
+Giao diện này tự bật từ 27/12/2026. Xem trước bằng `?ui=2027`, xem lại giao diện cũ bằng `?ui=2026`.
 
 ---
 
@@ -32,8 +57,8 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 sổ lớp, thời khoá biểu dạng lịch thật, điểm danh có mặt / vắng / trễ.
 
 **💰 Tài chính** — học phí tự cộng theo buổi thực học × đơn giá; lưới buổi 3 màu kiểu Excel
-(chưa lập phiếu → chờ thu → đã thu); **phiếu thu vintage** có số series, dấu bưu điện,
-tiền bằng chữ, mã VietQR điền sẵn số tiền và con dấu đỏ "ĐÃ THU ĐỦ";
+(chưa lập phiếu → chờ thu → đã thu); **phiếu học phí** có số phiếu, tiền bằng chữ,
+mã VietQR điền sẵn số tiền và con dấu đỏ "ĐÃ THU ĐỦ";
 link phiếu gửi phụ huynh xem không cần tài khoản; báo cáo thu nhập + xuất CSV.
 
 **📚 Học tập** — điểm kiểm tra + biểu đồ tiến bộ, giáo án, thư viện tài liệu mọi định dạng
@@ -43,37 +68,28 @@ link phiếu gửi phụ huynh xem không cần tài khoản; báo cáo thu nh�
 *"điểm danh Toán 9 hôm nay"*, *"ai chưa đóng tiền?"* — luôn hiện thẻ xác nhận trước khi ghi sổ.
 Chạy offline sẵn, dán key Gemini (miễn phí) là trò chuyện thoải mái. Có mic tiếng Việt 🎤.
 
-**🎉 20 theme ngày lễ tự động — vĩnh viễn** — thuật toán âm lịch thiên văn (UTC+7) tính đúng
-Tết, Trung thu, Giỗ Tổ... cho **mọi năm về sau**; banner ghi đúng năm can-chi
-(Đinh Mùi 2027 → Mậu Thân 2028 → ...); mỗi dịp re-skin toàn app với hoạ tiết vẽ tay SVG,
-dàn treo, hạt rơi — không dùng emoji.
+**🎉 20 ngày lễ tự động** — thuật toán âm lịch (UTC+7) tính đúng Tết, Trung thu, Giỗ Tổ...
+cho **mọi năm về sau**, ghi đúng năm can chi (Đinh Mùi 2027 → Mậu Thân 2028 → ...).
+Tới dịp nào thì màu nhấn, câu chúc và hạt rơi trong phòng đổi theo dịp đó.
+Năm mới 2027 có trọn bộ đồ trang trí 3D, đồng hồ đếm ngược và pháo hoa ngoài cửa sổ.
 
 **☁️ Tài khoản & vận hành** — đăng nhập Google, mỗi giáo viên một sổ riêng tự đồng bộ,
 chế độ demo đầy dữ liệu mẫu, trang quản trị (khoá tài khoản, bảo trì, thông báo),
-chat giáo viên ↔ admin có báo email. Ba ngôn ngữ VI / EN / 한국어. Chế độ tối "giấy đêm"
+chat giáo viên ↔ admin có báo email. Ba ngôn ngữ VI / EN / 한국어. Chế độ tối
 (mặc định luôn sáng).
 
 ---
 
-## Ảnh màn hình
+## Giao diện 2026
 
-### Theme Tết Nguyên Đán — giấy đỏ son, câu đối, mai vàng
-![Theme Tết](docs/screenshots/theme-tet.png)
+Bản "tiệm văn phòng phẩm Sài Gòn 1960" vẫn còn nguyên, mở bằng `?ui=2026`.
+Xem cả 20 dịp lễ của bản này: **https://doxuta.github.io/tedu/?ui=2026&preview**
 
-### Theme Trung thu — nền sơn mài gấm vàng, hoành phi rước đèn, thẻ giấy gấm hoa sen
-![Theme Trung thu](docs/screenshots/theme-trungthu.png)
+| ![Noel](docs/screenshots/theme-noel.png) | ![Trung thu](docs/screenshots/theme-trungthu.png) |
+|---|---|
+| ![Tết](docs/screenshots/theme-tet.png) | ![20/10](docs/screenshots/theme-phunu2010.png) |
 
-### Theme 20/10 — nhung hồng thêu kim tuyến, phượng và vườn hồng Tố nữ, thiệp thư tay
-![Theme 20/10](docs/screenshots/theme-phunu2010.png)
-
-### Theme Noel — làng tuyết, dây ô rô, chuông đồng, tuyết rơi
-![Theme Noel](docs/screenshots/theme-noel.png)
-![Trang giới thiệu đêm Noel](docs/screenshots/theme-noel-landing.png)
-
-Dựng từ tranh và thiệp cổ thuộc phạm vi công cộng, nguồn ghi ở [docs/CREDITS-noel.md](docs/CREDITS-noel.md).
-
-> Xem trực tiếp cả 20 dịp: **https://doxuta.github.io/tedu/?preview** — thanh chuyển lễ ở cạnh dưới.
-> Giao diện Flutter (app/) đồng bộ cùng ngôn ngữ thiết kế vintage với web.
+Tranh và thiệp cổ trong bản Noel đều thuộc phạm vi công cộng, nguồn ghi ở [docs/CREDITS-noel.md](docs/CREDITS-noel.md).
 
 ---
 
@@ -81,8 +97,10 @@ Dựng từ tranh và thiệp cổ thuộc phạm vi công cộng, nguồn ghi �
 
 **Web (không cần cài gì):**
 ```bash
-# mở thẳng file trong trình duyệt
+# mở thẳng tệp trong trình duyệt
 open TEdu-quan-ly-hoc-sinh.html
+# hoặc chạy qua một máy chủ tĩnh để dùng mô hình 3D trong assets27/
+python3 -m http.server 8899
 ```
 hoặc vào https://tedu-app.netlify.app → bấm **"Xem thử bản demo"**.
 
@@ -117,7 +135,10 @@ Chi tiết + test + kiến trúc: **[app/README.md](app/README.md)**.
 
 ```
 TEDU/
-├── TEdu-quan-ly-hoc-sinh.html   ← web app trọn vẹn trong 1 file (~1 MB)
+├── TEdu-quan-ly-hoc-sinh.html   ← web app trọn vẹn trong 1 tệp
+├── assets27/                    ← mô hình 3D đã nướng ánh sáng, đặt cạnh tệp HTML
+├── web27/                       ← mã nguồn giao diện 2027 (build.py ghép vào tệp HTML)
+│   └── room/                    ← căn phòng 3D dựng bằng Blender Python
 ├── docker-compose.yml           ← Postgres 16 cho server
 ├── docs/
 │   ├── API.md                   ← tài liệu REST API

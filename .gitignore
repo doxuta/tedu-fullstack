@@ -33,3 +33,8 @@ app/linux/
 app/windows/
 app/web/
 app/build/
+
+# ── Bản thử và ảnh chụp của giao diện 2027 ────────────────
+_ui/
+TEdu-27.html
+__pycache__/

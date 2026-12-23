@@ -1,0 +1,57 @@
+# TEdu 2027: mã nguồn giao diện
+
+Giao diện 2027 được viết ở đây rồi ghép vào `TEdu-quan-ly-hoc-sinh.html`. Dữ liệu và cách dùng của app không đổi, thư mục này chỉ lo phần nhìn và chuyển động.
+
+```
+web27/
+├── build.py        ghép mọi thứ vào tệp HTML chính (chạy lại bao nhiêu lần cũng được)
+├── room27.js       máy vẽ WebGL2 cho căn phòng 3D: ánh sáng, đèn rọi có bóng, chuyển động từng món
+├── landing27.js    trang chào mừng: đèn rọi theo từng tính năng, nội dung diễn trên vật thật
+├── ui27.js         các trang trong app: căn phòng, thẻ, hộp thoại, biểu đồ, tìm nhanh, ngày lễ
+├── ui27.css  landing27.html  i18n27.js  slip27.css  ui/
+└── room/           mô hình 3D dựng hoàn toàn bằng code trong Blender
+    ├── room.py     dựng đồ vật và ánh sáng
+    ├── bake.py     nướng ánh sáng (Cycles)
+    ├── pack.py     đóng gói cho web
+    ├── ui.py       vẽ khung bảng xanh, dây cờ, heo đất cho phiếu học phí
+    └── land.png    bờ biển cho quả địa cầu (Natural Earth 1:110m, phạm vi công cộng)
+```
+
+Kết quả nướng nằm ở `assets27/`, phải đưa lên cùng chỗ với tệp HTML.
+
+## Chạy thử
+
+```bash
+cd web27 && python3 build.py ../TEdu-27.html      # bản thử, không đụng tệp chính
+cd .. && python3 -m http.server 8899
+```
+
+Mở `http://localhost:8899/TEdu-27.html?ui=2027&preview=newyear`. `ui=2026` là giao diện cũ, `preview=<dịp>` xem trước một ngày lễ. Khi ưng thì `python3 build.py` (không tham số) ghép vào tệp chính.
+
+## Dựng lại căn phòng
+
+Cần Blender 5 trở lên. `B` là thư mục tạm.
+
+```bash
+cd web27/room
+blender -b -P bake.py -- base $B 2560 352       # phòng gốc, chạy trước
+blender -b -P bake.py -- bare $B
+blender -b -P bake.py -- fest icons $B 768 288
+blender -b -P bake.py -- fest newyear $B 1024 288
+python3 pack.py $B ../../assets27 base icons newyear
+```
+
+Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn, `flash` pháo hoa. Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
+
+## Thêm một ngày lễ
+
+1. Tìm ý và nghĩ chuyển động trước: món nào, đặt ở đâu trong phòng, rê vào thì cử động ra sao.
+2. `room.py`: viết `fest_<tên>()`, khai báo `FEST['<tên>'] = dict(build=..., hide=[món tạm cất], follow={món: món mẹ})`. Dùng lại các hàm `box cyl ball lathe tube ext melt paint grp piv decal`.
+3. `bake.py`: thêm mật độ điểm ảnh cho món mới vào `DENS`, độ bóng vào `GLOSS`.
+4. Nướng: `blender -b -P bake.py -- fest <tên> $B 1024 288`, rồi `python3 pack.py $B ../../assets27 <tên>`.
+5. `ui.py`: vẽ dây trang trí ngang đầu trang, xuất `bunting-<tên>.webp` vào `ui/` và `assets27/`.
+6. `room27.js`: thêm cử động của món mới vào `ACT`, nhịp nghỉ vào `IDLE`.
+7. `ui27.js`: điền dòng của dịp đó trong `FESTS27` (`pack`, `bunt`, màu nhấn, hạt rơi, câu chúc).
+8. Xem thử bằng `?preview=<tên>`, soi gần từng món bằng cách rê và bấm, xem cả điện thoại và chế độ tối.
+
+Quy ước: đồ trang trí ngày lễ nào cũng dựng bằng Blender, không dùng ảnh chụp hay hình vẽ phẳng, để không lạc khỏi căn phòng.
