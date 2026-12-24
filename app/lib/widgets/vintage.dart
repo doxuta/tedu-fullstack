@@ -105,7 +105,8 @@ class PaperCard extends StatelessWidget {
           BoxShadow(color: Color(0x0A2B2318), offset: Offset(6, 6), blurRadius: 8),
         ],
       ),
-      child: Stack(children: [
+      // passthrough: khung kẻ bên trong luôn rộng bằng thẻ, kể cả khi nội dung ngắn
+      child: Stack(fit: StackFit.passthrough, children: [
         if (grain) const Positioned.fill(child: Grain(opacity: .035)),
         inner,
         if (ornate) ...[

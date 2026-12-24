@@ -77,11 +77,8 @@ class _ShellScreenState extends State<ShellScreen> {
                         unselectedLabelTextStyle: TextStyle(color: Ink2.cream.withValues(alpha: .55), fontSize: 11.5),
                         leading: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Container(
-                            width: 38, height: 38, alignment: Alignment.center,
-                            decoration: BoxDecoration(border: Border.all(color: Ink2.gold, width: 1.4)),
-                            child: const Text('T*', style: TextStyle(color: Ink2.cream, fontWeight: FontWeight.w800, fontSize: 15)),
-                          ),
+                          child: Image.asset('assets/logo.png',
+                              width: 48, height: 48, semanticLabel: 'TEdu', filterQuality: FilterQuality.medium),
                         ),
                         destinations: [
                           for (final it in items)

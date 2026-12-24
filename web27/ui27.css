@@ -12,6 +12,7 @@
   --acc:#0E8A62; --acc-t:#07603F;
   --amb1:#FFF3C4; --amb2:#8FCBFF;
   --pri:#FFC531; --pri-ink:#2A1A00; --lip:#CF8B00;
+  --lgt:url(@@logo-tat); --lgb:url(@@logo-bat);
   --wood:#EDBE8B; --board:#1C6450; --bd1:#237A60; --bd2:#184F3F; --frame:url(@@board);
   /* sân khấu trang chào mừng và cổng đăng nhập: mép, tâm, màn tối, thanh nổi, chữ thường, chữ phụ */
   --st0:#0B1030; --st1:#263276; --stv:8,11,38; --stb:16,22,62; --stp:#D3DBFF; --stq:#E4EAFF;
@@ -62,11 +63,12 @@ html{--chd:#0A0E22;--chn:#FFFFFF}html[data-fest=noel]{--chd:#1D070A;--chn:#FFD84
 #sp27{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:24px;background:var(--bg);color:var(--chn);transition:opacity .45s ease,visibility 0s .45s}
 html[data-fest=noel] #sp27{background:radial-gradient(90% 80% at 50% 38%,#96202B,#5E0E17 78%)}html[data-fest=newyear] #sp27{background:radial-gradient(90% 80% at 50% 38%,#2A43B4,#121F5E 78%)}html.cho-dk #sp27{background:var(--chd);color:#FFD84D}html.cho-st #sp27{background:radial-gradient(90% 80% at 50% 38%,var(--st1),var(--st0) 72%);color:#FFD84D}
 .ok27 #sp27{opacity:0;visibility:hidden;pointer-events:none}
-#sp27 b{display:grid;place-items:center;width:88px;height:80px;border-radius:24px;background:linear-gradient(180deg,#FFD65F,#FFBC1C);box-shadow:inset 0 2.5px 0 rgba(255,255,255,.7),0 6px 0 #C98500,0 28px 40px -16px rgba(20,26,75,.55);transform-origin:50% 100%;animation:choIn .5s .12s var(--out) both,choNod 1.9s .62s var(--ease) infinite}
-#sp27 svg{display:block;overflow:visible}#sp27 .sp-l{stroke:currentColor;animation:choIn .5s .3s both}#sp27 .sp-l path{stroke-dasharray:1 1;animation:choLine 1.9s .4s cubic-bezier(.5,0,.3,1) infinite both}
+#sp27 b{position:relative;width:108px;height:108px;background:var(--lgt) center/100% 100% no-repeat;filter:drop-shadow(0 18px 18px rgba(8,14,60,.38));animation:choIn .5s .10s var(--out) both}
+#sp27 b::before{content:'';position:absolute;inset:0;background:var(--lgb) center/100% 100% no-repeat;animation:choSang 2.4s .42s infinite both}
+#sp27 svg{display:block;overflow:visible}#sp27 .sp-l{stroke:currentColor;animation:choIn .5s .3s both}#sp27 .sp-l path{stroke-dasharray:1 1;animation:choLine 2.4s .42s cubic-bezier(.5,0,.3,1) infinite both}
 @keyframes choIn{from{opacity:0;transform:translateY(12px)}}
-@keyframes choNod{0%,55%,100%{rotate:0deg}14%{rotate:-7deg}32%{rotate:5deg}44%{rotate:-2deg}}
-@keyframes choLine{0%{stroke-dashoffset:1}48%,62%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes choSang{0%{opacity:0}4%{opacity:.85}8%{opacity:.12}15%,88%{opacity:1}100%{opacity:0}}
+@keyframes choLine{0%,8%{stroke-dashoffset:1}48%,72%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
 /* ================= NOEL ẤM CÚNG =================
    Cả app khoác nhung đỏ kẻ ô như giấy gói quà, thẻ giấy kem, bảng menu gỗ óc chó nền đỏ rượu, ánh vàng của nến ở góc trên. */
 html[data-fest=noel]{
@@ -155,7 +157,6 @@ html[data-fest=tet] body.dark .rm27{box-shadow:0 0 0 3px #D8301F,0 0 0 8px #2A0D
 /* nút chính màu son: nút vàng sẽ chìm vào trang vàng */
 html[data-fest=tet] body:not(.dark) :is(.btn-pri,.btn-primary):not(.ld *,.gate *){background:linear-gradient(180deg,#F2553D,#D8281A);color:#FFF8E6;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),0 var(--l) 0 #8E130A,0 14px 20px -12px rgba(150,20,8,.8)}
 html[data-fest=tet] body:not(.dark) :is(.btn-pri,.btn-primary):not(.ld *,.gate *):active:not(:disabled){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),0 .5px 0 #8E130A}
-html[data-fest=tet] body:not(.dark) #top27 .logo-badge{background:linear-gradient(180deg,#F2553D,#D8281A);color:#FFE08A;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 3px 0 #8E130A}
 html[data-fest=tet] .rl27{color:#3A0F08}
 /* đầu trang Điểm kiểm tra vốn màu vàng: đổi sang giấy ngà để không chìm vào trang vàng */
 html[data-fest=tet] body:not(.dark) #page-scores>.ph{--pc:#FFFDF3!important;--pd:#FFF0C4!important;--pi:#4A2300!important;box-shadow:inset 0 2px 0 #fff,0 4px 0 #DBA338,0 26px 40px -26px rgba(130,60,0,.75)}
@@ -239,10 +240,16 @@ main{flex:1;min-width:0;padding:30px clamp(22px,3vw,48px) 110px;position:relativ
 .sidebar::-webkit-scrollbar{display:none}
 .sidebar .grain-dark,.grain,.grain-dark{display:none}
 .logo{display:flex;align-items:center;gap:12px;padding:2px 6px 12px}
-.logo-badge,.gate-logo{display:grid;place-items:center;flex-shrink:0;width:44px;height:40px;border-radius:12px;background:linear-gradient(180deg,#FFD65F,#FFBC1C);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 3px 0 #C98500;color:#1A4A3A;font:700 23px/1 'Playpen Sans',var(--f);transition:rotate .6s var(--sp3)}
-.logo-badge::before,.gate-logo::before{content:'T'}
-.logo-badge svg{display:none}
-.logo:hover .logo-badge{rotate:-8deg}
+/* logo Đèn sách (web27/room/logo.py): ảnh đèn tắt nằm dưới, ảnh đèn bật chồng lên trên (::before), tới lễ thì thêm chiếc mũ (::after) */
+.logo-badge,.gate-logo{position:relative;flex-shrink:0;width:50px;height:50px;background:var(--lgt) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.30));transition:rotate .6s var(--sp3),scale .6s var(--sp3)}
+.logo-badge::before,.gate-logo::before{content:'';position:absolute;inset:0;background:var(--lgb) center/100% 100% no-repeat;animation:bat27 .9s .25s both}
+body.dark .logo-badge::before,body.dark .gate-logo::before{animation-name:bat27b}
+html[data-mu] :is(.logo-badge,.gate-logo)::after{content:'';position:absolute;inset:-25%;background:var(--mu) center/100% 100% no-repeat;pointer-events:none;animation:mu27 .7s .7s var(--sp3) both}
+.logo:hover .logo-badge,.ld-brand:hover .logo-badge{rotate:-6deg;scale:1.06}
+.logo:hover .logo-badge::before,.ld-brand:hover .logo-badge::before{animation:bat27h .75s both}
+/* đèn nháy một nhịp rồi sáng hẳn, như ngọn đèn bàn trong phòng; ba tên khác nhau để mở trang, đổi sáng tối, rê chuột đều chạy lại từ đầu */
+@keyframes bat27{0%{opacity:0}10%{opacity:.85}20%{opacity:.12}38%,100%{opacity:1}}@keyframes bat27b{0%{opacity:0}10%{opacity:.85}20%{opacity:.12}38%,100%{opacity:1}}@keyframes bat27h{0%{opacity:.2}14%{opacity:.9}24%{opacity:.25}42%,100%{opacity:1}}
+@keyframes mu27{from{opacity:0;translate:-8% -34%;rotate:-26deg}}
 .logo-name{font-size:21px;font-weight:760;letter-spacing:-.025em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variation-settings:'ROND' 100;color:#fff}
 .logo-sub{font-size:12.5px;font-weight:500;color:#CFE8DC;line-height:1.4;white-space:nowrap}
 .sidebar nav{position:relative;display:flex;flex-direction:column;gap:1px;flex:1}
@@ -262,7 +269,6 @@ main{flex:1;min-width:0;padding:30px clamp(22px,3vw,48px) 110px;position:relativ
 .side-foot svg{width:16px;height:16px;opacity:.95}
 .side-credit{font-size:12px;color:#C4DFD2;line-height:1.55;padding:8px 10px 0}
 .side-credit b{color:#fff;font-weight:650}
-.logo-mini{display:none}
 .lang-row{display:flex;gap:2px;margin:0 4px 6px;padding:3px;border-radius:12px;background:rgba(0,0,0,.22)}
 .lang-btn{flex:1;text-align:center;font-size:13px;font-weight:650;padding:4px 8px;border-radius:9px;color:#DDEFE6;cursor:pointer;user-select:none;transition:color .2s,background-color .2s}
 .lang-btn:hover{color:#fff;background:rgba(255,255,255,.12)}
@@ -803,8 +809,8 @@ body.dark .modal.toned>.m-head .x-btn{background:rgba(255,255,255,.12)}body.dark
 .gate .room27{opacity:1}
 .gate-card{position:relative;background:color-mix(in srgb,var(--s1) 84%,transparent);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);border-radius:34px;max-width:420px;width:100%;padding:38px 32px 28px;text-align:center;box-shadow:var(--sh3),inset 0 1px 0 rgba(255,255,255,.7);animation:pop .7s var(--sp) both}
 body.dark .gate-card{box-shadow:var(--sh3)}
-.gate-logo{width:74px;height:66px;margin:0 auto 18px;border-width:6px;border-radius:17px;font-size:34px}
-.gate-logo svg,.gate-logo sup,.gcf{display:none}.gate-card .gate-logo{font-size:0}.gate-card .gate-logo::before{font-size:34px}
+.gate-logo{width:92px;height:92px;margin:0 auto 18px}
+.gcf{display:none}
 .gate-title{font-size:27px;font-weight:660;letter-spacing:-.03em;line-height:1.2;font-variation-settings:'ROND' 100}
 .gate-script{color:var(--ink3);font-size:15px;margin-top:5px}
 .gate-sub{color:var(--ink2);margin:12px 0 22px;line-height:1.6;text-wrap:pretty}
@@ -820,6 +826,8 @@ body.dark .gate-card{box-shadow:var(--sh3)}
 /* thanh cuộn kiểu Windows chừa một dải bên phải: dải đó cùng màu với sân khấu */
 body:has(#gateRoot .gate.board27){background:var(--st0)}
 .gate.board27 .gate-card>*{margin:0}.gate.board27 .gate-logo,.gate.board27 .gate-script{display:none}
+/* máy không chạy được 3D thì không có tấm bảng: logo đứng thay chỗ đó */
+.noroom27 .gate.board27 .gate-logo{display:block}
 .gate.board27 .gate-title{width:100%;font-size:clamp(34px,5vw,64px);font-weight:760;color:#FFF9EC;margin-bottom:8px}
 .gate.board27 .gate-sub{width:100%;order:1;font-size:clamp(16px,1.3vw,20px);font-weight:560;line-height:1.5;color:#EAF5EE;text-wrap:balance;margin-bottom:4px}.gate.board27 .gate-sub b{color:#fff}.gate.board27 .gate-sub .muted{color:#CFE5D9!important}
 .gate.board27 .btn-google{order:2;width:auto;min-height:clamp(52px,4vw,60px);padding:12px 26px;border-radius:19px;font-size:clamp(16px,1.2vw,18.5px);white-space:nowrap}
@@ -862,6 +870,8 @@ html.ui27 #landing:not(.ld){display:none!important}
 .ld-top.solid{background:rgba(var(--stb),.66);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 14px 34px -16px rgba(0,0,0,.6)}
 .ld-brand{display:flex;align-items:center;gap:11px;color:#fff;margin-right:auto;font-size:20px;letter-spacing:-.025em}.ld-brand:hover{text-decoration:none}
 .ld-top .lang-row{margin:0;flex-shrink:0;background:rgba(var(--stb),.58)}.ld-top .lang-btn{flex:none;white-space:nowrap;color:var(--stq)}.ld-top .lang-btn:hover{color:#fff;background:rgba(255,255,255,.16)}.ld-top .lang-btn.on{color:#0E1328}
+/* logo trên trang chào mừng lên đèn cùng lúc với ngọn đèn bàn của sân khấu */
+.ld.r3d:not(.lit) .ld-brand .logo-badge::before{opacity:0;animation:none}.ld.r3d.lit .ld-brand .logo-badge::before{animation:bat27b .9s both}
 /* mục lục: năm món đồ, món đang được rọi thì sáng lên */
 .ld-nav{position:fixed;right:18px;top:50%;z-index:19;translate:20px -50%;display:grid;gap:6px;padding:8px;border-radius:26px;background:rgba(var(--stb),.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);opacity:0;visibility:hidden;transition:opacity .4s,translate .5s var(--sp),visibility 0s .4s}
 .ld.mid .ld-nav{opacity:1;visibility:visible;translate:0 -50%;transition-delay:0s}
@@ -916,8 +926,10 @@ html.ui27 #landing:not(.ld){display:none!important}
 @media(min-width:3300px){.ld-c,.ld-act>*,.ld-top,.ld-nav,.ld-cue{zoom:2.1}}
 @media(max-width:430px){html[lang=en] .ld-brand b{display:none}}
 @media(max-width:384px){.ld-brand b{display:none}.ld-top{gap:6px!important}.ld-top .lang-btn{padding:5px!important}.ld-top .btn{padding:6px 11px!important;font-size:13.5px}}
+@media(max-width:340px){.ld-top{gap:4px!important;padding-left:8px!important}.ld-brand .logo-badge{width:36px!important;height:36px!important}.ld-top .lang-btn{padding:5px 3px!important;font-size:11.5px!important}.ld-top .btn{padding:6px 8px!important;font-size:12.5px!important}}
 @media(max-width:1180px){.ld-nav{display:none}.r .ld-c{right:max(34px,calc(50% - 632px))}}
 @media(max-width:900px){
+  .ld-brand .logo-badge{width:44px;height:44px}
   .ld-top{width:calc(100% - 20px);top:calc(8px + env(safe-area-inset-top));padding:7px 7px 7px 12px;gap:8px}.ld-top .btn{padding:6px 13px}.ld-top .lang-btn{padding:5px 7px;font-size:12px}
 }
 /* điện thoại xoay ngang: chữ gọn lại, nằm giữa phần còn trống dưới thanh trên cùng */
@@ -973,7 +985,7 @@ html.dk27::view-transition-new(root){animation:lamp27 .62s var(--out) both;z-ind
   /* ở đầu trang thì thanh trên để trong, thấy nguyên nền; cuộn xuống mới hiện lớp kính mờ cho nội dung trôi phía dưới */
   #top27::before{content:'';position:absolute;inset:-8px 0 -16px;z-index:-1;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent);opacity:0;transition:opacity .25s}
   .cuon27 #top27::before{opacity:1}
-  #top27 .logo-badge{width:36px;height:32px;font-size:17px;border-width:3px;border-radius:9px}
+  #top27 .logo-badge{width:42px;height:42px}
   #top27 b{color:var(--onbg);font-size:17px;font-weight:660;letter-spacing:-.02em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #top27 button{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--s1);box-shadow:var(--sh1)}
   .pt{font-size:30px}.psub{font-size:14.5px}

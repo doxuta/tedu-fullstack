@@ -1,6 +1,7 @@
 /// Phiếu học phí vintage — hiển thị + VietQR + xuất PDF / in (mọi nền tảng).
 library;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -49,6 +50,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     final s = AppState.instance.userSettings;
     final fontBase = await PdfGoogleFonts.beVietnamProRegular();
     final fontBold = await PdfGoogleFonts.beVietnamProBold();
+    final logo = pw.MemoryImage((await rootBundle.load('assets/logo.png')).buffer.asUint8List());
     final doc = pw.Document(
         theme: pw.ThemeData.withFont(base: fontBase, bold: fontBold));
     pw.Widget dotted(String label, String value) => pw.Row(children: [
@@ -73,6 +75,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           padding: const pw.EdgeInsets.all(14),
           decoration: pw.BoxDecoration(border: pw.Border.all(color: const PdfColor.fromInt(0x882B2318), width: .7)),
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+            pw.Center(child: pw.Image(logo, width: 30, height: 30)),
+            pw.SizedBox(height: 4),
             pw.Center(child: pw.Text('TEDU', style: const pw.TextStyle(fontSize: 9, letterSpacing: 4, color: PdfColor.fromInt(0xFFB08D3F)))),
             pw.SizedBox(height: 4),
             pw.Center(child: pw.Text('PHIẾU HỌC PHÍ', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold))),
@@ -145,6 +149,8 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               PaperCard(
                 padding: const EdgeInsets.all(20),
                 child: Column(children: [
+                  Image.asset('assets/logo.png', width: 38, height: 38, filterQuality: FilterQuality.medium),
+                  const SizedBox(height: 5),
                   const Text('TEDU', style: TextStyle(fontSize: 9, letterSpacing: 4, color: Ink2.gold, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text('PHIẾU HỌC PHÍ', style: Theme.of(context).textTheme.headlineSmall),

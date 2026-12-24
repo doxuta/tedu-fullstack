@@ -75,7 +75,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   '${st.classes.length} ca đang có'),
               _stat('Buổi tính phí', (totals['sessions'] ?? 0).toString(), 'tháng này'),
               _stat('Dự kiến', fmtMoney((totals['fee'] ?? 0) as int), 'tháng này'),
-              _stat('Đã thu', fmtMoney((totals['paid'] ?? 0) as int), '', color: Ink2.green),
+              _stat('Đã thu', fmtMoney((totals['paid'] ?? 0) as int), 'tháng này', color: Ink2.green),
               _stat('Còn lại', fmtMoney((totals['remaining'] ?? 0) as int), 'cần thu', color: Ink2.oxblood),
             ]),
             const SizedBox(height: 20),

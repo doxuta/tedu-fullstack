@@ -18,6 +18,7 @@ web27/
     ├── bake.py     nướng ánh sáng (Cycles)
     ├── pack.py     đóng gói cho web
     ├── ui.py       vẽ khung bảng xanh, dây cờ, heo đất cho phiếu học phí
+    ├── logo.py  logo_goi.py    logo Đèn sách: dựng 3D, rồi đóng gói cho web và app Flutter
     ├── land.png    bờ biển cho quả địa cầu (Natural Earth 1:110m, phạm vi công cộng)
     └── base/       phòng ngày thường đã dựng (base.blend, state.json), chỉ nằm trên máy, không đưa lên git
 ```
@@ -49,7 +50,7 @@ Trong `test/` có ba trang soi nhanh: `chao-mung.html` (từng chặng của tra
 | `node phong-cham.mjs` | phông chữ về muộn hoặc mất mạng |
 | `node mang-cham.mjs` | người dùng thấy gì trong lúc tải trên mạng 6, 12 và 60 Mbps; `CU=1` là người đang dùng |
 | `node dich.mjs en` | chữ Việt còn sót ở bản tiếng Anh, tiếng Hàn |
-| `node safari.mjs`, `node fps.mjs`, `node readme.mjs vi` | máy Safari, độ mượt, ảnh cho README |
+| `node safari.mjs`, `node fps.mjs`, `node readme.mjs vi` | máy Safari, độ mượt, ảnh cho README (nén lại bằng `python3 ghep_anh.py`) |
 
 ## Dựng lại căn phòng
 
@@ -87,6 +88,20 @@ Năm sau: bóng số của đêm giao thừa có sẵn bản 2027, 2028, 2029 (`
 Chỉ thêm vài món vào phòng ngày thường thì khỏi nướng lại phòng: chép `room/base/base.blend` và `room/base/state.json` vào `$B` rồi chạy `bake.py -- fest <tên>`. Hai tệp này phải đi cùng bộ `assets27/base-*` đang dùng, nướng lại phòng ngày thường thì nhớ chép bản mới vào `room/base/`.
 
 Mỗi gói gồm một tấm lưới (`.bin`) và các lớp ánh sáng riêng: `amb` ánh sáng phòng, `sun` nắng, `night` đêm, `lamp` đèn bàn cùng nến, đèn lồng, `flash` pháo hoa hắt qua cửa sổ (ở phòng Noel là lửa lò sưởi, web cho bập bùng). Phòng riêng khai báo lớp nào thì chỉ nướng và tải lớp đó (`layers`). Web tự trộn các lớp theo giờ thật. Màu của đồ vật tách khỏi ánh sáng: vật liệu trơn để màu ở đỉnh lưới, vật có hoa văn (mèo, quả địa cầu) để ở tấm `col`.
+
+## Logo
+
+Chữ T là ngọn đèn bàn, thân đèn là cây bút chì chấm vào khe cuốn sổ mở, đặt trong một hốc xanh đêm.
+
+```bash
+blender -b -P logo.py -- $B 1024 400 tat,bat,noel,newyear,tet,valentine,hoa
+python3 logo_goi.py $B
+```
+
+- `ui/logo-tat.webp`, `ui/logo-bat.webp`: cùng góc máy, một ảnh tắt đèn, một ảnh bật đèn. CSS chồng hai ảnh (`.logo-badge`, màn chờ `#sp27`) rồi cho ảnh bật hiện dần, nên đèn sáng thật chứ không phải phủ màu.
+- `assets27/mu-*.webp`: mũ lễ, rộng gấp rưỡi khối logo, đặt chồng bằng `::after`. Dịp nào đội gì khai ở `fest27` trong `ui27.js`.
+- `ui/logo-nho.svg`: bản nét phẳng, chữ T to hơn, cho biểu tượng tab và mọi chỗ nhỏ hơn 32 điểm ảnh. Đang nhúng trong thẻ `<link rel="icon">` của tệp HTML chính.
+- `assets27/logo-180.png` khi ghim lên màn hình chính, `docs/logo.png` cho README, `app/assets/` cho app Flutter.
 
 ## Thêm một ngày lễ
 

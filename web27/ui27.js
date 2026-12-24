@@ -614,6 +614,8 @@ function fest27(key,dateOpt){
   /* dịp nhỏ dùng phòng ngày thường sơn lại: màu trang, màu tường và sân khấu chào mừng cùng một tông */
   {const w=f&&f.paint?[1,3,5].map(i=>parseInt(f.paint[0].slice(i,i+2),16)):null,m=k=>w.map(v=>Math.round(v*k)).join(','),V=w?{'--tuong':f.paint[0],'--st0':'rgb('+m(.12)+')','--st1':'rgb('+m(.50)+')','--stv':m(.10),'--stb':m(.30),'--stp':'color-mix(in srgb,'+f.bg+' 26%,#fff)','--stq':'color-mix(in srgb,'+f.bg+' 14%,#fff)','--onacc':'color-mix(in oklab,'+f.acc+' 46%,#120A24)'}:{};
    ['--tuong','--st0','--st1','--stv','--stb','--stp','--stq','--onacc'].forEach(k=>V[k]?h.style.setProperty(k,V[k]):h.style.removeProperty(k));}
+  /* logo đội mũ theo dịp: mũ Noel, nón tiệc, chùm mai, trái tim, bó hồng */
+  {const k=({noel:'noel',newyear:'newyear',tet:'tet',valentine:'valentine',phunu83:'hoa',phunu2010:'hoa',nhagiao:'hoa',vulan:'hoa',bday:'newyear'})[f?key:'']; if(k){h.dataset.mu=k;h.style.setProperty('--mu','url('+(location.protocol==='file:'?A27[1]:A27[0])+'mu-'+k+'.webp'+VER27+')');}else{delete h.dataset.mu;h.style.removeProperty('--mu');}}
   if(f&&f.bunt){h.dataset.bunt='1';h.style.setProperty('--bunt','url('+(location.protocol==='file:'?A27[1]:A27[0])+'bunting-'+key+'.webp'+VER27+')');}else delete h.dataset.bunt;
   S.grade=f&&f.mood?f.mood.grade:null; S.fwOn=f&&f.fw?1:0; S.snow=f&&f.snow?1:0; S.city=f&&f.city?1:0; S.sky=f&&f.sky||null; S.flagC=f&&f.flagC||null; S.rain=f&&f.rain?Object.assign({},f.rain,{c:f.rain.c.map(lin27)}):null; if(!S.rain)S.bits.length=0;
   if(f&&f.bulbs){const B=f.bulbs.map(lin27);S.bulbC=i=>B[i%B.length];S.bulb=(i,t)=>.45+.75*Math.pow(.5+.5*Math.sin(t*1.7-i*1.26),2);}else S.bulbC=S.bulb=null;

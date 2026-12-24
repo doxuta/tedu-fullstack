@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="128" alt="Logo TEdu: chữ T là ngọn đèn bàn, thân đèn là cây bút chì chấm vào cuốn sổ mở"></p>
+
 # TEDU: sổ tay quản lý cho người dạy thêm
 
 > **Monorepo full-stack** cho TEdu. Điểm danh, lịch dạy, học phí, điểm số và tin nhắn phụ huynh, gọn trong một cuốn sổ.
@@ -45,6 +47,8 @@ server + app Flutter là phiên bản tự chủ hạ tầng.
 |---|---|
 
 ![Trên điện thoại](docs/screenshots/2027-mobile.jpg)
+
+**Logo Đèn sách.** Chữ T là ngọn đèn bàn, thân đèn là cây bút chì chấm vào cuốn sổ mở: đèn, bút, sổ, ba thứ của người ngồi soạn bài buổi tối. Mở trang thì đèn nháy một nhịp rồi sáng, trên trang chào mừng nó sáng cùng lúc với ngọn đèn bàn trong phòng, tới lễ thì đội mũ. Logo cũng dựng trong Blender ([logo.py](web27/room/logo.py)), kèm bản nét phẳng cho cỡ nhỏ.
 
 Căn phòng dựng hoàn toàn bằng code trong Blender, nướng ánh sáng thành từng lớp rồi trộn lại bằng một máy vẽ WebGL2 tự viết, không dùng thư viện. Đèn rọi có bóng đổ thật. Máy yếu thì tự hạ độ nét, máy không có WebGL2 thì app vẫn chạy đủ, chỉ không có phòng 3D. Cách dựng lại và cách thêm một ngày lễ nằm ở [web27/README.md](web27/README.md).
 
@@ -121,6 +125,7 @@ npm test                      # vitest — bộ test API
 cd app
 flutter create .              # sinh lại platform scaffolding (đã gitignore)
 flutter pub get
+dart run flutter_launcher_icons   # biểu tượng TEdu cho mọi nền tảng (tuỳ chọn)
 flutter run                   # chọn thiết bị: iOS / Android / macOS...
 ```
 Mở app → bấm **「 XEM THỬ BẢN DEMO 」**: sổ mẫu đầy đủ 12 học sinh, 6 ca học, 8 tuần

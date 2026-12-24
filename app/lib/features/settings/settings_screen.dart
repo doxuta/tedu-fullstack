@@ -146,7 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const PaperCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SectionLabel('TEdu'),
-            Text('TEdu ✳ Sổ quản lý dạy học · bản đa nền tảng (Flutter + TypeScript + PostgreSQL).\n'
+            Text('TEdu · Sổ quản lý dạy học · bản đa nền tảng (Flutter + TypeScript + PostgreSQL).\n'
                 'Đồng bộ đa thiết bị theo tài khoản · offline vẫn dùng được.\n'
                 'Sổ ghi chép cẩn thận ❦ EST. 2026',
                 style: TextStyle(color: Ink2.muted, fontSize: 13, height: 1.6)),

@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" width="104" alt="Logo TEdu"></p>
+
 # TEdu — app Flutter đa nền tảng
 
 > Sổ quản lý dạy học cho gia sư, phong cách "tiệm văn phòng phẩm Sài Gòn 1960".
@@ -19,10 +21,13 @@ cd tedu-fullstack/app
 
 flutter create .        # sinh lại thư mục platform (macos/windows/... đã gitignore)
 flutter pub get
+dart run flutter_launcher_icons   # biểu tượng TEdu trên màn hình chính (tuỳ chọn)
 flutter run             # chọn thiết bị: macOS / Windows / máy ảo Android...
 ```
 
 Khi app mở màn đăng nhập → bấm nút viền vàng **「 XEM THỬ BẢN DEMO 」**.
+
+![Màn đăng nhập, nút xem thử bản demo ở cuối thẻ](../docs/screenshots/app-flutter-login.png)
 
 ### Trong bản demo có gì?
 
